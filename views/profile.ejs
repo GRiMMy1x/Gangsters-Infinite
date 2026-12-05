@@ -1,0 +1,372 @@
+<%- include('partials/header') %>
+
+<div class="profile-wrap">
+  <div class="gp-section-bar">Gangster Profile</div>
+
+  <div class="gp-top-media">
+    <div>
+      <img src="<%= target.avatar_url %>" alt="<%= target.username %>" class="gp-avatar-large" />
+    </div>
+    <div class="gp-media-link">
+      <% if (target.profile_media_url) { %>
+        <a href="<%= target.profile_media_url %>" target="_blank" rel="noopener noreferrer"><%= target.profile_media_url %></a>
+      <% } else if (target.bio) { %>
+        <span><%= target.bio %></span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="gp-dossier-wrap">
+    <table class="gp-kv-table">
+      <tr>
+        <td class="gp-lbl">Name</td>
+        <td class="gp-val">
+          <% if (target.gang_tag) { %><span class="gp-blue">[<%= target.gang_tag %>]</span> <% } %>
+          <span class="gp-red"><%= target.username %></span>
+        </td>
+      </tr>
+      <tr><td class="gp-lbl">ID</td><td class="gp-val"><%= target.id %></td></tr>
+      <tr>
+        <td class="gp-lbl">Type</td>
+        <td class="gp-val">
+          <%= target.is_rm ? 'Respected Gangster' : 'Street Gangster' %> / <%= target.active_gear_class.replace(' Gear', '') %>
+          <% if (target.id !== user.id) { %>
+            <form method="POST" action="/targets/add" style="display:inline;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="target_id" value="<%= target.id %>" />
+              <button type="submit" style="background:none;border:none;color:var(--gold);font-weight:700;cursor:pointer;font-size:11.5px;">[<%= isTargeted ? 'Targeted' : 'Target' %>]</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+      <tr><td class="gp-lbl">Level</td><td class="gp-val"><%= target.level.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Gender</td><td class="gp-val"><%= target.gender %></td></tr>
+      <tr>
+        <td class="gp-lbl">Spouse</td>
+        <td class="gp-val">
+          <% if (target.partner_id) { %>
+            <a href="/profile/<%= target.partner_id %>"><%= target.partner_name %></a>
+          <% } else { %>Single<% } %>
+        </td>
+      </tr>
+      <tr><td class="gp-lbl">Children</td><td class="gp-val"><a href="/family" class="gp-gold">[ <%= kidsCount %> ]</a></td></tr>
+      <tr><td class="gp-lbl">Expecting</td><td class="gp-val"><%= target.expecting_kids ? 'Yes' : 'No' %></td></tr>
+      <tr><td class="gp-lbl">Guard Dog</td><td class="gp-val"><a href="/dogs" class="gp-red"><%= dog ? dog.name : 'None' %></a></td></tr>
+      <tr><td class="gp-lbl">Dog Status</td><td class="gp-val" style="font-style:italic;"><%= dog ? (dog.hunger > 20 ? 'awake' : 'hungry') : '—' %></td></tr>
+      <tr><td class="gp-lbl">Gangster Age</td><td class="gp-val"><%= target.age_days.toLocaleString() %> days</td></tr>
+      <tr><td class="gp-lbl">Last Active</td><td class="gp-val"><%= target.is_wp ? 'Hidden (WP)' : 'Active Recently' %></td></tr>
+      <tr>
+        <td class="gp-lbl">City</td>
+        <td class="gp-val"><%= (target.is_wp && !isSniper && target.id !== user.id) ? 'Under Witness Protection' : target.city_name %></td>
+      </tr>
+      <tr>
+        <td class="gp-lbl">Gang</td>
+        <td class="gp-val">
+          <a href="/gangs" class="gp-blue"><%= target.gang_name ? target.gang_name.toUpperCase() : 'NONE' %></a>
+          <% if (user.gang_id && target.id !== user.id && target.gang_id !== user.gang_id) { %>
+            <form method="POST" action="/profile/invite-gang" style="display:inline;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="target_id" value="<%= target.id %>" />
+              <button type="submit" style="background:none;border:none;color:var(--gold);font-weight:700;cursor:pointer;font-size:11.5px;">[Invite to <%= user.gang_tag %>]</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+      <tr><td class="gp-lbl">Gang Rank</td><td class="gp-val"><%= target.gang_id ? target.gang_rank : 'None' %></td></tr>
+      <tr><td class="gp-lbl">Friends</td><td class="gp-val"><a href="/relations" class="gp-gold">[<%= friendsCount %>]</a></td></tr>
+      <tr><td class="gp-lbl">Enemies</td><td class="gp-val"><a href="/relations" class="gp-gold">[<%= enemiesCount %>]</a></td></tr>
+    </table>
+
+    <table class="gp-kv-table">
+      <tr><td class="gp-lbl">Wars</td><td class="gp-val"><span class="gp-orange">Won</span> <%= target.wars_won.toLocaleString() %> &nbsp;<span class="gp-orange">Lost</span> <%= target.attacks_lost.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Fist Fights</td><td class="gp-val"><span class="gp-orange">Won</span> <%= target.fist_fights_won.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Kills</td><td class="gp-val"><span class="gp-orange">Present</span> <%= target.kills_count.toLocaleString() %> &nbsp;<span class="gp-orange">Past</span> <%= target.past_kills_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Total Kills</td><td class="gp-val"><%= (target.kills_count + target.past_kills_count).toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Deaths</td><td class="gp-val"><%= target.deaths_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Street Race</td><td class="gp-val"><span class="gp-orange">Won</span> <%= target.races_won.toLocaleString() %> &nbsp;<span class="gp-orange">Lost</span> <%= target.races_lost.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Mugs</td><td class="gp-val"><%= target.mugs_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Mugged</td><td class="gp-val"><%= target.mugged_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Operations</td><td class="gp-val"><%= target.ops_completed.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Kidnaps</td><td class="gp-val"><%= target.kidnaps_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Rescues</td><td class="gp-val"><%= target.rescues_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Arrests Made</td><td class="gp-val"><%= target.arrests_succeeded.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Jailed</td><td class="gp-val"><%= target.jailed_count.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Petty Crimes</td><td class="gp-val"><span class="gp-orange">Succ</span> <%= target.crimes_succeeded.toLocaleString() %> &nbsp;<span class="gp-orange">Fail</span> <%= target.crimes_failed.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">Jail Breaks</td><td class="gp-val"><%= target.busts_succeeded.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">50/50 Money</td><td class="gp-val"><span class="gp-orange">Won</span> <%= target.fifty_cash_won.toLocaleString() %> &nbsp;<span class="gp-orange">Lost</span> <%= target.fifty_cash_lost.toLocaleString() %></td></tr>
+      <tr><td class="gp-lbl">50/50 Points</td><td class="gp-val"><span class="gp-orange">Won</span> <%= target.fifty_pts_won.toLocaleString() %> &nbsp;<span class="gp-orange">Lost</span> <%= target.fifty_pts_lost.toLocaleString() %></td></tr>
+    </table>
+
+    <div class="gp-trophy-col" title="<%= trophyTitle %>">
+      <%- icons.getTrophySvg(trophyTitle) %>
+    </div>
+  </div>
+
+  <div class="gp-section-bar">Actions</div>
+  <div class="gp-actions-box">
+    <% if (spied) { %>
+      <div class="alert alert-info">
+        <strong>SPY INTEL:</strong>
+        Cash: <%= formatMoney(spied.cash) %> | Bank: <%= formatMoney(spied.bank_cash) %> | HP: <%= spied.hp %> |
+        STR: <%= spied.strength.toLocaleString() %> | DEF: <%= spied.defense.toLocaleString() %> | SPD: <%= spied.speed.toLocaleString() %>
+      </div>
+    <% } %>
+
+    <% if (target.id !== user.id) { %>
+      <div class="inline-form" style="justify-content:center; margin-bottom:8px;">
+        <a href="/mail?to=<%= encodeURIComponent(target.username) %>" class="btn btn-sm btn-secondary">Message</a>
+
+        <form method="POST" action="/duel/start/<%= target.id %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="btn btn-sm btn-gold">Tactical Duel</button>
+        </form>
+
+        <form method="POST" action="/combat/action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="war" />
+          <button type="submit" class="btn btn-sm">Go to War</button>
+        </form>
+
+        <form method="POST" action="/combat/action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="fist" />
+          <button type="submit" class="btn btn-sm btn-secondary">Fist Fight</button>
+        </form>
+
+        <form method="POST" action="/combat/action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="mug" />
+          <button type="submit" class="btn btn-sm btn-green">Mug</button>
+        </form>
+
+        <form method="POST" action="/combat/action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="spy" />
+          <button type="submit" class="btn btn-sm btn-secondary">Spy ($2,500)</button>
+        </form>
+
+        <form method="POST" action="/combat/action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="tear_gas" />
+          <button type="submit" class="btn btn-sm btn-secondary">Tear Gas</button>
+        </form>
+
+        <form method="POST" action="/relations/set">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="other_id" value="<%= target.id %>" />
+          <input type="hidden" name="relation" value="friend" />
+          <button type="submit" class="btn btn-sm btn-green">+ Friend</button>
+        </form>
+
+        <form method="POST" action="/relations/set">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="other_id" value="<%= target.id %>" />
+          <input type="hidden" name="relation" value="enemy" />
+          <button type="submit" class="btn btn-sm">+ Enemy</button>
+        </form>
+      </div>
+
+      <div class="inline-form" style="justify-content:center; gap:14px;">
+        <form method="POST" action="/combat/action" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="send_money" />
+          <input type="number" name="amount" min="1" value="1000" required />
+          <button type="submit" class="btn btn-sm btn-green">Send Money</button>
+        </form>
+
+        <form method="POST" action="/combat/action" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= target.id %>" />
+          <input type="hidden" name="action" value="mark_death" />
+          <input type="number" name="amount" min="10000" value="10000" required />
+          <button type="submit" class="btn btn-sm">Mark for Death</button>
+        </form>
+      </div>
+    <% } %>
+
+    <div class="gp-market-links">
+      <a href="/market">Items for Sale <span class="gp-gold">[<%= itemsForSale %>]</span></a>
+      <a href="/market">Points for Sale <span class="gp-gold">[<%= pointsForSale %>]</span></a>
+    </div>
+  </div>
+
+  <div class="gp-section-bar">Equipped items.</div>
+  <div class="gp-equipped-grid">
+    <% if (equippedItems.length === 0) { %>
+      <div style="grid-column:1/-1;" class="muted">No items currently equipped.</div>
+    <% } else { %>
+      <% equippedItems.forEach((eq) => { %>
+        <div class="gp-eq-slot">
+          <div><%- icons.getItemSvg(eq.name, eq.category) %></div>
+          <div class="gp-eq-name">
+            <a href="/item/<%= eq.id %>"><%= eq.name %></a>
+            <% if (eq.category === 'vehicle') { %>
+              <div style="font-size:10.5px; color:var(--muted); font-weight:400;"><%= target.racing_mods %></div>
+              <% if (target.id === user.id) { %>
+                <form method="POST" action="/profile/plant-c4" style="margin-top:2px;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" style="background:none;border:none;color:var(--gold);font-weight:700;cursor:pointer;font-size:11px;">
+                    [<%= target.c4_planted ? 'C4 Armed' : 'Plant C4' %>]
+                  </button>
+                </form>
+              <% } else if (target.c4_planted) { %>
+                <div class="gp-red" style="font-size:10.5px;">[C4 Armed]</div>
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Medals (<%= totalMedalCount %>)</div>
+  <div class="gp-medals-grid">
+    <% if (medals.length === 0) { %>
+      <div style="grid-column:1/-1;" class="muted">No medals earned yet. Hunt Most Wanted Kingpins on the Hit List or master Operations!</div>
+    <% } else { %>
+      <% medals.forEach((m) => { %>
+        <div class="gp-medal-cell" title="<%= m.medal_name %> — <%= m.description %>">
+          <%- icons.getMedalSvg(m.medal_key) %>
+          <span>[x<%= m.count || 1 %>]</span>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Achievements (<%= achievements.length %>)</div>
+  <div class="gp-ach-grid">
+    <% if (achievements.length === 0) { %>
+      <div class="muted">No achievements unlocked yet.</div>
+    <% } else { %>
+      <% achievements.forEach((a) => { %>
+        <div title="<%= a.ach_name %> (+<%= a.points_awarded %> Points)">
+          <%- icons.getAchievementSvg(a.ach_key) %>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Hour Awards (<%= totalHourAwards %>)</div>
+  <div class="gp-hour-grid">
+    <div><div class="hour-plaque">WAR LORD</div><div class="mt-2"><strong>[x<%= target.ha_war_lord || 0 %>]</strong></div></div>
+    <div><div class="hour-plaque">BRAWLER</div><div class="mt-2"><strong>[x<%= target.ha_brawler || 0 %>]</strong></div></div>
+    <div><div class="hour-plaque">BOUNTY<br />HUNTER</div><div class="mt-2"><strong>[x<%= target.ha_bounty_hunter || 0 %>]</strong></div></div>
+    <div><div class="hour-plaque">THIEF</div><div class="mt-2"><strong>[x<%= target.ha_thief || 0 %>]</strong></div></div>
+    <div><div class="hour-plaque">KIDNAPPER</div><div class="mt-2"><strong>[x<%= target.ha_kidnapper || 0 %>]</strong></div></div>
+    <div style="grid-column: 1 / -1; max-width: 190px; margin: 0 auto; width: 100%;">
+      <div class="hour-plaque">KILLER</div>
+      <div class="mt-2"><strong>[x<%= target.ha_killer || 0 %>]</strong></div>
+    </div>
+  </div>
+
+  <div class="gp-section-bar">Weapon &amp; Armor Skill</div>
+  <div class="gp-skill-grid">
+    <% if (weaponArmorSkills.length === 0) { %>
+      <div style="grid-column:1/-1;" class="muted">No weapons or armor owned yet.</div>
+    <% } else { %>
+      <% weaponArmorSkills.forEach((sk) => { %>
+        <div class="gp-skill-card">
+          <%- icons.getItemSvg(sk.name, sk.category) %>
+          <div class="gp-skill-title">
+            <a href="/item/<%= sk.id %>" style="color:#e5e7eb;"><%= sk.name %></a>
+            <% if (sk.mastery.bonusPct > 0) { %><span class="gp-skill-pct">+<%= sk.mastery.bonusPct %>%</span><% } %>
+          </div>
+          <div class="gp-skill-tier"><%= sk.mastery.tier %></div>
+          <div class="gp-skill-bar"><div class="gp-skill-bar-fill" style="width:<%= sk.mastery.progressPct %>%;"></div></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Vehicle Skill</div>
+  <div class="gp-skill-grid">
+    <% if (vehicleSkills.length === 0) { %>
+      <div style="grid-column:1/-1;" class="muted">No vehicles owned yet.</div>
+    <% } else { %>
+      <% vehicleSkills.forEach((vk) => { %>
+        <div class="gp-skill-card">
+          <%- icons.getItemSvg(vk.name, vk.category) %>
+          <div class="gp-skill-title">
+            <a href="/item/<%= vk.id %>" style="color:#e5e7eb;"><%= vk.name %></a>
+            <% if (vk.mastery.bonusPct > 0) { %><span class="gp-skill-pct">+<%= vk.mastery.bonusPct %>%</span><% } %>
+          </div>
+          <div class="gp-skill-tier"><%= vk.mastery.tier %></div>
+          <div class="gp-skill-bar"><div class="gp-skill-bar-fill" style="width:<%= vk.mastery.progressPct %>%;"></div></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Skills</div>
+  <div class="gp-academy-grid">
+    <div class="gp-academy-col">
+      <h4>Offense</h4>
+      <% academyCourses.Offense.forEach((c) => { %>
+        <div class="<%= completedCourses.has(c.key) ? 'gp-course-done' : 'gp-course-todo' %>"><%= c.name %></div>
+      <% }) %>
+    </div>
+
+    <div class="gp-academy-col">
+      <h4>Speed</h4>
+      <% academyCourses.Speed.forEach((c) => { %>
+        <div class="<%= completedCourses.has(c.key) ? 'gp-course-done' : 'gp-course-todo' %>"><%= c.name %></div>
+      <% }) %>
+
+      <% if (hasDiploma) { %>
+        <div class="gi-diploma-box">
+          <div class="gi-diploma-title">Gangsters Infinite Academy</div>
+          <div style="font-size:9px; color:var(--muted);">Official Certification of Mastery</div>
+          <div class="gi-diploma-sub">DIPLOMA</div>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="gp-academy-col">
+      <h4>Defense</h4>
+      <% academyCourses.Defense.forEach((c) => { %>
+        <div class="<%= completedCourses.has(c.key) ? 'gp-course-done' : 'gp-course-todo' %>"><%= c.name %></div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="gp-section-bar">Gifts from Other Gangsters</div>
+  <div style="padding:8px 12px 0; text-align:center; background:var(--bg-shell);">
+    <form method="POST" action="/profile/send-gift" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="target_id" value="<%= target.id %>" />
+      <select name="gift_key" style="width:220px;">
+        <% giftCatalog.forEach((g) => { %>
+          <option value="<%= g.key %>"><%= g.icon %> <%= g.name %> (<%= formatMoney(g.price) %>)</option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-sm btn-gold">Send Gift to <%= target.username %></button>
+    </form>
+  </div>
+  <div class="gp-gifts-grid">
+    <% if (gifts.length === 0) { %>
+      <div style="grid-column:1/-1;" class="muted">No gifts received yet. Send one above!</div>
+    <% } else { %>
+      <% gifts.forEach((gf) => { %>
+        <div class="gp-gift-cell" title="<%= gf.gift_name %>">
+          <div class="gp-gift-emoji"><%= giftIconMap.get(gf.gift_key) || '🎁' %></div>
+          <div>[x<%= gf.quantity %>]</div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="gp-section-bar">Gang</div>
+  <div class="gp-gang-banner">
+    <div class="gp-gang-stencil">
+      <%= target.gang_banner ? target.gang_banner : (target.gang_name ? target.gang_name : 'INDEPENDENT') %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Gangster Legends &mdash; Hall of Fame</h3>
+  <div class="mb-2">
+    <a href="/hall-of-fame?tab=level" class="btn btn-sm btn-secondary">Top Level</a>
+    <a href="/hall-of-fame?tab=rich" class="btn btn-sm btn-secondary">Richest</a>
+    <a href="/hall-of-fame?tab=stats" class="btn btn-sm btn-secondary">Strongest</a>
+    <a href="/hall-of-fame?tab=killers" class="btn btn-sm btn-secondary">Top Killers</a>
+    <a href="/hall-of-fame?tab=gangs" class="btn btn-sm btn-secondary">Top Gangs</a>
+  </div>
+  <% if (tab === 'rich') { %>
+    <table><thead><tr><th>#</th><th>Gangster</th><th>Level</th><th>Net Worth</th></tr></thead><tbody>
+      <% topRich.forEach((u, i) => { %><tr><td><%= i+1 %></td><td><a href="/profile/<%= u.id %>"><strong><%= u.username %></strong></a></td><td><%= u.level %></td><td class="cash-text"><%= formatMoney(u.net_worth) %></td></tr><% }) %>
+    </tbody></table>
+  <% } else if (tab === 'stats') { %>
+    <table><thead><tr><th>#</th><th>Gangster</th><th>Level</th><th>Total Stats</th></tr></thead><tbody>
+      <% topStats.forEach((u, i) => { %><tr><td><%= i+1 %></td><td><a href="/profile/<%= u.id %>"><strong><%= u.username %></strong></a></td><td><%= u.level %></td><td><strong><%= u.total_stats %></strong></td></tr><% }) %>
+    </tbody></table>
+  <% } else if (tab === 'killers') { %>
+    <table><thead><tr><th>#</th><th>Gangster</th><th>Level</th><th>Kills</th><th>Bounties</th></tr></thead><tbody>
+      <% topKillers.forEach((u, i) => { %><tr><td><%= i+1 %></td><td><a href="/profile/<%= u.id %>"><strong><%= u.username %></strong></a></td><td><%= u.level %></td><td><%= u.kills_count %></td><td><%= u.bounties_collected %></td></tr><% }) %>
+    </tbody></table>
+  <% } else if (tab === 'gangs') { %>
+    <table><thead><tr><th>#</th><th>Gang</th><th>Members</th><th>Respect</th><th>Vault</th></tr></thead><tbody>
+      <% topGangs.forEach((g, i) => { %><tr><td><%= i+1 %></td><td>[<%= g.tag %>] <strong><%= g.name %></strong></td><td><%= g.member_count %></td><td class="gold-text"><%= g.respect %></td><td class="cash-text"><%= formatMoney(g.vault_cash) %></td></tr><% }) %>
+    </tbody></table>
+  <% } else { %>
+    <table><thead><tr><th>#</th><th>Gangster</th><th>Level</th><th>Wars Won</th><th>Kills</th></tr></thead><tbody>
+      <% topLevel.forEach((u, i) => { %><tr><td><%= i+1 %></td><td><a href="/profile/<%= u.id %>"><strong><%= u.username %></strong></a></td><td><strong><%= u.level %></strong></td><td><%= u.wars_won %></td><td><%= u.kills_count %></td></tr><% }) %>
+    </tbody></table>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Crew &amp; Family (Spouse: <%= user.partner_name || 'None — Visit The Chapel' %>)</h3>
+  <% if (user.partner_id) { %>
+    <form method="POST" action="/family/expand" class="mb-2">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-green">Expand Family with <%= user.partner_name %></button>
+    </form>
+  <% } %>
+  <table>
+    <thead><tr><th>Child</th><th>Parents</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <% allKids.forEach((k) => { %>
+        <tr>
+          <td><strong><%= k.name %></strong></td>
+          <td><%= k.p1_name %> &amp; <%= k.p2_name %></td>
+          <td><%= k.kidnapped_by_id ? 'Kidnapped by ' + k.kidnapper_name : 'Safe at Home' %></td>
+          <td>
+            <% if (k.kidnapped_by_id) { %>
+              <form method="POST" action="/family/rescue">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="kid_id" value="<%= k.id %>" />
+                <button type="submit" class="btn btn-sm btn-green">Rescue (+500 Pts)</button>
+              </form>
+            <% } else if (k.parent1_id !== user.id && k.parent2_id !== user.id && user.active_gear_class === 'Archangel Gear') { %>
+              <form method="POST" action="/family/kidnap">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="kid_id" value="<%= k.id %>" />
+                <button type="submit" class="btn btn-sm">Kidnap (+500 XP)</button>
+              </form>
+            <% } else { %>&mdash;<% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

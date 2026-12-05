@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %> (<%= cityMasteredCount %> / <%= ops.length %> Mastered)</h3>
+  <p class="muted mb-2">
+    Run tiered Syndicate Operations in <strong><%= user.city_name %></strong> to earn Cash, XP, Points, and rare gear drops. Reaching <strong>100% Mastery</strong> on any operation grants <strong>+10 Points</strong> and a permanent <strong>+1.5% All-Attribute Bonus</strong>!
+  </p>
+
+  <% if (ops.length === 0) { %>
+    <p class="muted">No operations available in this special zone. Travel to any of the 9 U.S. crime-ranked cities (NY, CHI, PHI, CLE, NOLA, DT, BAL, STL, MEM) to run Syndicate Operations.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tier</th><th>Operation</th><th>Energy</th><th>Payout</th><th>Mastery</th><th>Action</th></tr></thead>
+        <tbody>
+          <% ops.forEach((op) => { %>
+            <tr>
+              <td><span class="tag tag-gold">Tier <%= op.tier %></span></td>
+              <td>
+                <strong><%= op.name %></strong>
+                <% if (op.drop_item_name) { %><span class="tag tag-blue">Drop: <%= op.drop_item_name %></span><% } %><br />
+                <span class="muted"><%= op.description %></span>
+              </td>
+              <td><strong><%= op.energy_cost %>E</strong></td>
+              <td class="cash-text"><%= formatMoney(op.min_cash) %> &ndash; <%= formatMoney(op.max_cash) %><br /><span class="muted">+<%= op.xp_reward %> XP</span></td>
+              <td style="min-width:130px;">
+                <div style="font-size:11px; margin-bottom:3px;">
+                  <strong><%= op.mastery_pct %>%</strong> <span class="muted">(<%= op.completions %> runs)</span>
+                </div>
+                <div class="stat-bar-track"><div class="stat-bar-fill fill-en" style="width:<%= op.mastery_pct %>%"></div></div>
+              </td>
+              <td>
+                <form method="POST" action="/operations/run">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="operation_id" value="<%= op.id %>" />
+                  <button type="submit" class="btn btn-sm btn-gold">Execute</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

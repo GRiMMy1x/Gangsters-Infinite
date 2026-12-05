@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Infinite Realty &mdash; Empire Portfolio Overview</h3>
+  <p>Current Residence: <strong><%= user.house_name %></strong> (Max Awake: <%= user.max_awake %>)</p>
+  <p>Racket Empires Owned: <strong><%= rackets.length %></strong> (Pending Cash: <span class="cash-text"><%= formatMoney(pendingCash) %></span>)</p>
+  <p>Land Plots Owned: <strong><%= plots.length %> cities</strong> &middot; Synthetics Labs: <strong><%= labs.length %></strong> &middot; Nightclub Fronts: <strong><%= user.nightclubs_count %></strong></p>
+  <div class="mt-2 inline-form">
+    <a href="/realty/rackets" class="btn btn-sm btn-green">Racket Empires</a>
+    <a href="/realty/houses" class="btn btn-sm">Upgrade House</a>
+    <a href="/realty/land" class="btn btn-sm btn-secondary">Manage Land &amp; Crops</a>
+    <a href="/realty/labs" class="btn btn-sm btn-gold">Manage Labs</a>
+  </div>
+</div>
+<%- include('partials/footer') %>

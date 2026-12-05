@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Gangsters Infinite Academy (Level 10+ &mdash; <%= completedSet.size %> / 36 Courses Completed)</h3>
+  <p class="muted mb-2">Don't be a fool, go to school! Complete all 36 courses to earn your <strong>Gangsters Infinite Academy DIPLOMA</strong> on your profile. Current Bonuses: ATK +<%= user.academy_str %> | DEF +<%= user.academy_def %> | SPD +<%= user.academy_spd %></p>
+
+  <div class="grid-3">
+    <% ['Offense', 'Speed', 'Defense'].forEach((branch) => { %>
+      <div class="card" style="margin-bottom:0;">
+        <h3><%= branch %></h3>
+        <% courses[branch].forEach((c) => {
+          const done = completedSet.has(c.key);
+        %>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #222630; gap:6px;">
+            <div>
+              <strong style="color:<%= done ? '#ea580c' : '#e5e7eb' %>;"><%= c.name %></strong><br />
+              <span class="muted" style="font-size:11px;">+<%= c.bonus %> <%= branch %> &middot; <%= formatMoney(c.cost) %></span>
+            </div>
+            <% if (done) { %>
+              <span class="tag tag-green">Done</span>
+            <% } else { %>
+              <form method="POST" action="/academy/enroll">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="course_key" value="<%= c.key %>" />
+                <button type="submit" class="btn btn-sm">Take</button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>

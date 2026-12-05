@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Hit List &mdash; Marked for Death (<%= activeBounties.length %>)</h3>
+  <p class="muted mb-2">Red names are <strong>Most Wanted Kingpins</strong> (+25 Points, Medal &amp; signature weapon drops when taken out off the Hit List!). Sniper Gear sees every city's Hit List.</p>
+  <form method="POST" action="/bounties/place" class="inline-form mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <select name="target_id" style="width:210px;">
+      <% targets.forEach((t) => { %><option value="<%= t.id %>"><%= t.username %> (Lv.<%= t.level %>)</option><% }) %>
+    </select>
+    <input type="number" name="amount" min="10000" value="10000" />
+    <input type="text" name="reason" placeholder="Reason..." style="width:180px;" />
+    <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="anonymous" value="1" /> Anon</label>
+    <button type="submit" class="btn btn-sm">Mark for Death</button>
+  </form>
+  <table>
+    <thead><tr><th>Target</th><th>City</th><th>Bounty</th><th>Reason</th><th>Hit</th></tr></thead>
+    <tbody>
+      <% activeBounties.forEach((b) => { %>
+        <tr>
+          <td><a href="/profile/<%= b.target_id %>" class="<%= b.bot_type === 'hitlist_bot' ? 'bot-red-name' : '' %>"><strong><%= b.target_name %></strong></a> (Lv.<%= b.target_level %>)</td>
+          <td><%= b.target_city %></td>
+          <td class="gold-text"><%= formatMoney(b.amount) %></td>
+          <td class="muted"><%= b.reason %></td>
+          <td>
+            <% if (b.target_id !== user.id && (b.target_city_id === user.city_id || isSniper)) { %>
+              <form method="POST" action="/combat/action">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="target_id" value="<%= b.target_id %>" />
+                <input type="hidden" name="action" value="hitlist" />
+                <button type="submit" class="btn btn-sm">Execute Hit</button>
+              </form>
+            <% } else { %><a href="/travel" class="btn btn-sm btn-secondary">Travel to <%= b.target_city %></a><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

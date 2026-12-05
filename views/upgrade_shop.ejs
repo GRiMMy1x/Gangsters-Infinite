@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Upgrade Shop &mdash; Witness Protection &amp; Respected Gangster</h3>
+  <div class="inline-form">
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="wp_10" />
+      <button type="submit" class="btn btn-sm btn-blue" style="background:#1d4ed8;">Buy Witness Protection (50 Points / 10 Days)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="rm_30" />
+      <button type="submit" class="btn btn-sm btn-green">Buy Respected Gangster (250 Points / 30 Days)</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Upgrade Equipped Weapons, Armor &amp; Vehicles (+50 Mastery XP for 10 Points)</h3>
+  <table>
+    <thead><tr><th>Gear</th><th>Current Item XP</th><th>Action</th></tr></thead>
+    <tbody>
+      <% ownedGear.forEach((g) => { %>
+        <tr>
+          <td><strong><%= g.name %></strong></td>
+          <td><%= g.item_xp %> XP</td>
+          <td>
+            <form method="POST" action="/shops/upgrade-item">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="item_id" value="<%= g.id %>" />
+              <button type="submit" class="btn btn-sm btn-gold">Upgrade (+50 XP / 10 Pts)</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

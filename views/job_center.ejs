@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Job Center (Current Job: <%= user.job_title ? user.job_title + ' (' + formatMoney(user.job_pay) + '/day)' : 'Unemployed' %>)</h3>
+  <table>
+    <thead><tr><th>Position</th><th>Employer</th><th>Req Lv / Stats</th><th>Daily Rollover Pay</th><th>Daily Stat Gains</th><th>Apply</th></tr></thead>
+    <tbody>
+      <% jobs.forEach((j) => { %>
+        <tr>
+          <td><strong><%= j.title %></strong></td>
+          <td><%= j.company %></td>
+          <td>Lv <%= j.min_level %> / <%= j.min_stats %> stats</td>
+          <td class="cash-text"><%= formatMoney(j.daily_pay) %></td>
+          <td>+<%= j.str_gain %> STR / +<%= j.def_gain %> DEF / +<%= j.spd_gain %> SPD</td>
+          <td>
+            <form method="POST" action="/downtown/jobs/apply">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="job_id" value="<%= j.id %>" />
+              <button type="submit" class="btn btn-sm btn-green"><%= user.job_id === j.id ? 'Current' : 'Take Job' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

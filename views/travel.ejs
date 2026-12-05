@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Bus Station &amp; Airport Travel</h3>
+  <table>
+    <thead><tr><th>Code</th><th>City</th><th>Min Lv</th><th>Gym Bonus</th><th>Requirement</th><th>Ticket</th><th>Go</th></tr></thead>
+    <tbody>
+      <% cities.forEach((c) => { %>
+        <tr>
+          <td><span class="tag tag-gold"><%= c.code %></span></td>
+          <td><strong><%= c.name %></strong><br /><span class="muted"><%= c.description %></span></td>
+          <td>Lv <%= c.min_level %></td>
+          <td><%= c.gym_multiplier %>x</td>
+          <td><%= c.req_gear_class || c.req_vehicle || 'None' %></td>
+          <td class="cash-text"><%= c.travel_cost === 0 ? 'Free' : formatMoney(c.travel_cost) %></td>
+          <td>
+            <% if (c.id === user.city_id) { %><span class="tag tag-green">Here</span>
+            <% } else { %><a href="/city/switch/<%= c.code %>" class="btn btn-sm">Travel</a><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

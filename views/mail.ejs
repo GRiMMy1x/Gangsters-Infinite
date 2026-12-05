@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Send Mailbox Message</h3>
+  <form method="POST" action="/mail/send">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="grid-2">
+      <div class="form-group"><label>To Username</label><input type="text" name="recipient" value="<%= toUser %>" required /></div>
+      <div class="form-group"><label>Subject</label><input type="text" name="subject" required /></div>
+    </div>
+    <div class="form-group"><label>Message</label><textarea name="body" rows="2" required></textarea></div>
+    <button type="submit" class="btn btn-sm">Send Mail</button>
+  </form>
+</div>
+<div class="card">
+  <h3>Inbox (<%= inbox.length %>)</h3>
+  <% inbox.forEach((m) => { %><p style="padding:6px 0;border-bottom:1px solid #222;"><strong><%= m.subject %></strong> from <strong><%= m.sender_name %></strong>: <%= m.body %></p><% }) %>
+</div>
+<%- include('partials/footer') %>

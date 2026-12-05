@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %></h3>
+  <% if (logs.length === 0) { %><p class="muted">No records yet.</p><% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Gangster</th><th>Result</th><th>Summary</th></tr></thead>
+        <tbody>
+          <% logs.forEach((l) => { %>
+            <tr>
+              <td><span class="tag"><%= l.fight_type %></span></td>
+              <td><strong><%= l.other_name %></strong></td>
+              <td><span class="tag <%= l.winner_id === user.id ? 'tag-green' : 'tag-red' %>"><%= l.winner_id === user.id ? 'WIN' : 'LOSS' %></span></td>
+              <td><%= l.summary %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

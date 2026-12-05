@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Referral Points (<%= user.referral_points %> Available)</h3>
+  <p class="mb-2">Your Referral Link: <code>http://localhost:3000/register?ref=<%= user.referral_code %></code></p>
+  <form method="POST" action="/referrals/redeem" class="mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn btn-gold">Redeem 5 Referral Points &rarr; +25 Points &amp; $25,000 Cash</button>
+  </form>
+  <p class="muted">Referred Gangsters: <%= referred.length %></p>
+</div>
+<%- include('partials/footer') %>

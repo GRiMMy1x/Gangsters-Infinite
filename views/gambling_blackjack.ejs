@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>BlackJack</h3>
+  <% if (!game) { %>
+    <form method="POST" action="/gambling/blackjack/deal" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="number" name="bet" min="100" value="1000" required />
+      <button type="submit" class="btn btn-green">Deal Hand</button>
+    </form>
+  <% } else { %>
+    <p>Dealer Showing: <strong><%= game.dealer[0] %>, ?</strong></p>
+    <p class="mb-2">Your Hand: <strong><%= game.player.join(', ') %></strong> (Total: <strong><%= game.player.reduce((a,b)=>a+b,0) %></strong>)</p>
+    <div class="inline-form">
+      <form method="POST" action="/gambling/blackjack/hit">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn">Hit</button>
+      </form>
+      <form method="POST" action="/gambling/blackjack/stand">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn btn-gold">Stand</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

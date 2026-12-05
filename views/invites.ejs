@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Pending Gang Invites (<%= invites.length %>)</h3>
+  <% if (invites.length === 0) { %>
+    <p class="muted mb-2">No pending Gang invites right now.</p>
+  <% } else { %>
+    <table class="mb-2">
+      <thead><tr><th>Gang</th><th>Invited By</th><th>Action</th></tr></thead>
+      <tbody>
+        <% invites.forEach((inv) => { %>
+          <tr>
+            <td><span class="tag tag-blue">[<%= inv.gang_tag %>]</span> <strong><%= inv.gang_name %></strong></td>
+            <td><%= inv.inviter_name %></td>
+            <td>
+              <div class="inline-form">
+                <form method="POST" action="/invites/respond">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="invite_id" value="<%= inv.id %>" />
+                  <input type="hidden" name="decision" value="accept" />
+                  <button type="submit" class="btn btn-sm btn-green">Accept</button>
+                </form>
+                <form method="POST" action="/invites/respond">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="invite_id" value="<%= inv.id %>" />
+                  <input type="hidden" name="decision" value="decline" />
+                  <button type="submit" class="btn btn-sm btn-secondary">Decline</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+  <p class="muted">Share your referral code <strong><%= user.referral_code %></strong> or link <code>http://localhost:3000/register?ref=<%= user.referral_code %></code> to earn Referral Points!</p>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Infinite Point Vault (Your Points: <span class="gold-text"><%= user.points.toLocaleString() %></span>)</h3>
+  <div class="inline-form">
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="rm_30" />
+      <button type="submit" class="btn btn-green">Respected Gangster 30 Days (250 Pts)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="wp_10" />
+      <button type="submit" class="btn btn-secondary">Witness Protection 10 Days (50 Pts)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="nightclub" />
+      <button type="submit" class="btn btn-gold">Acquire Nightclub Front (20 Pts)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="refill_energy" />
+      <button type="submit" class="btn btn-secondary">Refill Energy (5 Pts)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="refill_nerve" />
+      <button type="submit" class="btn btn-secondary">Refill Nerve (5 Pts)</button>
+    </form>
+    <form method="POST" action="/point-shop/buy">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="item" value="refill_awake" />
+      <button type="submit" class="btn btn-secondary">Refill Awake (5 Pts)</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

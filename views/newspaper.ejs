@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>The Infinite Times ($5 per letter)</h3>
+  <form method="POST" action="/newspaper/post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="form-group"><label>Headline</label><input type="text" name="headline" required /></div>
+    <div class="form-group"><label>Ad Body ($5/letter)</label><textarea name="body" rows="2" required></textarea></div>
+    <button type="submit" class="btn btn-sm btn-gold">Publish Ad</button>
+  </form>
+</div>
+<% articles.forEach((a) => { %>
+  <div class="card">
+    <span class="tag tag-gold"><%= a.category %></span> <strong><%= a.headline %></strong> <span class="muted">by <%= a.author_name || 'Staff' %></span>
+    <p class="mt-2"><%= a.body %></p>
+  </div>
+<% }) %>
+<% if (hasGrenade) { %>
+<div class="card">
+  <form method="POST" action="/newspaper/grenade">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn">Toss Frag Grenade into The Infinite Times!</button>
+  </form>
+</div>
+<% } %>
+<%- include('partials/footer') %>

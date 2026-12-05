@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Lucky's Hideout &mdash; Las Vegas Cartel Operations</h3>
+  <p class="muted mb-2">Exclusive Cartel Hitman/Hitwoman contracts in Las Vegas, NV (LV). Requires <strong>Cartel Gear</strong> equipped.</p>
+  <table>
+    <thead><tr><th>Contract</th><th>Energy</th><th>Payout</th><th>Points &amp; XP</th><th>Action</th></tr></thead>
+    <tbody>
+      <% missions.forEach((m) => { %>
+        <tr>
+          <td><strong><%= m.name %></strong></td>
+          <td><%= m.energy %>E</td>
+          <td class="cash-text"><%= formatMoney(m.minCash) %> &ndash; <%= formatMoney(m.maxCash) %></td>
+          <td><span class="gold-text">+<%= m.pts %> Pts</span> &middot; +<%= m.xp %> XP</td>
+          <td>
+            <form method="POST" action="/downtown/luckys-hideout/run">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="mission_id" value="<%= m.id %>" />
+              <button type="submit" class="btn btn-sm">Execute Contract</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

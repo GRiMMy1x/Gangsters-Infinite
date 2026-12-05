@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= user.city_name %> Cemetery</h3>
+  <p class="muted mb-2">Pry open unmarked crypts to loot stashed Cash and Points!</p>
+  <% if (cooldown > 0) { %>
+    <p class="tag tag-gold">Groundskeeper patrolling &mdash; wait <span data-countdown="<%= cooldown %>"><%= formatDuration(cooldown) %></span>.</p>
+  <% } else { %>
+    <form method="POST" action="/downtown/cemetery/dig">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn">Raid Crypt</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

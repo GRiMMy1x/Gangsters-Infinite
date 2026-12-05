@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Black Market &mdash; Sell Points or Items</h3>
+  <div class="grid-2">
+    <form method="POST" action="/market/list-points" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="number" name="quantity" min="1" max="<%= Math.max(1, user.points) %>" value="10" required />
+      <input type="number" name="price_each" min="1" value="500" required />
+      <button type="submit" class="btn btn-sm btn-gold">Sell Points ($/ea)</button>
+    </form>
+
+    <% if (myItems.length > 0) { %>
+      <form method="POST" action="/market/list-item" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <select name="item_id" style="width:170px;">
+          <% myItems.forEach((it) => { %>
+            <option value="<%= it.id %>"><%= it.name %> (x<%= it.quantity %>)</option>
+          <% }) %>
+        </select>
+        <input type="number" name="quantity" min="1" value="1" required />
+        <input type="number" name="price_each" min="1" value="1000" required />
+        <button type="submit" class="btn btn-sm">List Item</button>
+      </form>
+    <% } else { %>
+      <p class="muted">No items in inventory to list.</p>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Active Black Market Listings (<%= listings.length %>)</h3>
+  <% if (listings.length === 0) { %>
+    <p class="muted">No active listings right now. Post Points or Items above!</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Listing</th><th>Seller</th><th>Qty</th><th>Price Each</th><th>Action</th></tr></thead>
+        <tbody>
+          <% listings.forEach((ml) => { %>
+            <tr>
+              <td>
+                <% if (ml.listing_type === 'points') { %>
+                  <span class="tag tag-gold">POINTS</span> <strong>Gym / Infinite Points</strong>
+                <% } else { %>
+                  <span class="tag"><%= ml.category %></span> <strong><%= ml.item_name %></strong><br />
+                  <span class="muted"><%= ml.description %></span>
+                <% } %>
+              </td>
+              <td><strong><%= ml.seller_name %></strong></td>
+              <td><%= ml.quantity %></td>
+              <td class="cash-text"><%= formatMoney(ml.price_each) %></td>
+              <td>
+                <% if (ml.seller_id === user.id) { %>
+                  <form method="POST" action="/market/cancel">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="listing_id" value="<%= ml.id %>" />
+                    <button type="submit" class="btn btn-sm btn-secondary">Cancel</button>
+                  </form>
+                <% } else { %>
+                  <form method="POST" action="/market/buy" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="listing_id" value="<%= ml.id %>" />
+                    <input type="number" name="quantity" min="1" max="<%= ml.quantity %>" value="1" />
+                    <button type="submit" class="btn btn-sm btn-green">Buy</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

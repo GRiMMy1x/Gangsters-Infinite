@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Badlands Cage Match (Level 50+ &amp; Outlaw / Angels Gear)</h3>
+  <p class="muted mb-2">Defeat all 20 cage fighters today (<%= user.cage_wins_today %> / 20 beaten) to win <strong>+20 Points</strong>, a Medal, and a chance at rare <strong>Angels Gear</strong>!</p>
+  <form method="POST" action="/cage-match/fight">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn">Step Into Cage (Opponent #<%= Math.min(20, user.cage_wins_today + 1) %> &mdash; 15 Energy)</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

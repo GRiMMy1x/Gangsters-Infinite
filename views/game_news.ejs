@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Game News &amp; Patch Updates</h3>
+  <% news.forEach((n) => { %>
+    <div style="padding:8px 0;border-bottom:1px solid #262930;">
+      <strong><%= n.headline %></strong>
+      <p class="muted mt-2"><%= n.body %></p>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

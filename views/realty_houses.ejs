@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Buy House (Current: <%= currentHouse.name %> &mdash; 60% Trade-In Credit Applied)</h3>
+  <table>
+    <thead><tr><th>Property</th><th>Max Awake</th><th>Full Price</th><th>Action</th></tr></thead>
+    <tbody>
+      <% houses.forEach((h) => { %>
+        <tr>
+          <td><strong><%= h.name %></strong><br /><span class="muted"><%= h.description %></span></td>
+          <td><strong><%= h.max_awake %></strong></td>
+          <td class="cash-text"><%= formatMoney(h.price) %></td>
+          <td>
+            <% if (h.id === currentHouse.id) { %>
+              <span class="tag tag-green">Owned</span>
+            <% } else { %>
+              <form method="POST" action="/realty/houses/buy">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="house_id" value="<%= h.id %>" />
+                <button type="submit" class="btn btn-sm">Move In</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Slot Machine (<%= spinsUsed %> / <%= maxSpins %> Daily Pulls)</h3>
+  <div style="font-size:32px; background:#07080a; border:2px solid #eab308; padding:14px; text-align:center; margin-bottom:12px; letter-spacing:10px;">
+    <%= reels.join(' ') %>
+  </div>
+  <form method="POST" action="/gambling/slots/spin" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="number" name="bet" min="100" value="1000" required />
+    <button type="submit" class="btn btn-gold">Pull Lever</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

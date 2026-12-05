@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %> (Jackpot Draws at 15 Tickets &mdash; Currently <%= totalTickets %>/15)</h3>
+  <form method="POST" action="/gambling/lottery/buy" class="inline-form mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="mode" value="<%= mode %>" />
+    <input type="number" name="tickets" min="1" max="15" value="1" required />
+    <button type="submit" class="btn btn-green">Buy Tickets (<%= mode === 'cash' ? formatMoney(ticketPrice) : ticketPrice + ' Pts' %> each)</button>
+  </form>
+  <table>
+    <thead><tr><th>Gangster</th><th>Tickets</th></tr></thead>
+    <tbody>
+      <% entries.forEach((e) => { %><tr><td><strong><%= e.username %></strong></td><td><%= e.tickets %></td></tr><% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

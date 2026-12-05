@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Challenge Arena</h3>
+  <form method="POST" action="/challenge/create" class="inline-form mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <select name="opponent_id" style="width:190px;">
+      <option value="0">Open Challenge</option>
+      <% players.forEach((p) => { %><option value="<%= p.id %>"><%= p.username %> (Lv.<%= p.level %>)</option><% }) %>
+    </select>
+    <select name="wager_type" style="width:120px;">
+      <option value="cash">Cash ($)</option>
+      <option value="points">Points</option>
+    </select>
+    <input type="number" name="wager_amount" min="1" value="1000" />
+    <button type="submit" class="btn">Post Challenge</button>
+  </form>
+  <table>
+    <thead><tr><th>Challenger</th><th>Wager</th><th>Action</th></tr></thead>
+    <tbody>
+      <% openChallenges.forEach((c) => { %>
+        <tr>
+          <td><strong><%= c.challenger_name %></strong> (Lv.<%= c.challenger_level %>)</td>
+          <td><%= c.wager_type === 'cash' ? formatMoney(c.wager_amount) : c.wager_amount + ' Points' %></td>
+          <td>
+            <% if (c.challenger_id !== user.id) { %>
+              <form method="POST" action="/challenge/accept">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="challenge_id" value="<%= c.id %>" />
+                <button type="submit" class="btn btn-sm btn-green">Accept</button>
+              </form>
+            <% } else { %><span class="muted">Your Challenge</span><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

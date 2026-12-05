@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Friends &amp; Enemies</h3>
+  <% if (relations.length === 0) { %><p class="muted">Mark Friends or Enemies from any Gangster's profile.</p><% } %>
+  <% relations.forEach((r) => { %>
+    <p><span class="tag <%= r.relation === 'friend' ? 'tag-green' : 'tag-red' %>"><%= r.relation %></span> <a href="/profile/<%= r.other_id %>"><strong><%= r.username %></strong></a> (Lv.<%= r.level %> &middot; <%= r.city_name %>)</p>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

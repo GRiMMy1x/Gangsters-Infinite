@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Equipped Slots &amp; Save Gear Preset (<%= user.active_gear_class %>)</h3>
+  <div class="inline-form mb-2">
+    <% [
+      { slot: 'primary', label: 'Main Weapon', val: user.primary_weapon_name || 'Fists', active: !!user.primary_weapon_id },
+      { slot: 'secondary', label: 'Backup Weapon', val: user.secondary_weapon_name || 'None', active: !!user.secondary_weapon_id },
+      { slot: 'armor', label: 'Main Armor', val: user.armor_name || 'None', active: !!user.armor_id },
+      { slot: 'backup_armor', label: 'Backup Armor', val: user.backup_armor_name || 'None', active: !!user.backup_armor_id },
+      { slot: 'vehicle', label: 'Main Vehicle', val: user.vehicle_name || 'On Foot', active: !!user.vehicle_id },
+      { slot: 'gadget', label: 'Gadget', val: user.gadget_name || 'None', active: !!user.gadget_id },
+    ].forEach((s) => { %>
+      <span class="tag">
+        <%= s.label %>: <strong><%= s.val %></strong>
+        <% if (s.active) { %>
+          <form method="POST" action="/inventory/unequip" style="display:inline;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="slot" value="<%= s.slot %>" />
+            <button type="submit" style="background:none;border:none;color:#ef4444;font-weight:700;cursor:pointer;margin-left:4px;" title="Unequip">[x]</button>
+          </form>
+        <% } %>
+      </span>
+    <% }) %>
+  </div>
+
+  <form method="POST" action="/inventory/save-preset" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <select name="preset_name" style="width:180px;">
+      <% gearClasses.forEach((gc) => { %><option value="<%= gc %>"><%= gc %></option><% }) %>
+    </select>
+    <button type="submit" class="btn btn-sm btn-gold">Save Current Loadout to Preset</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Your Inventory (<%= items.length %> item types)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Mastery Skill</th><th>Actions</th></tr></thead>
+      <tbody>
+        <% items.forEach((it) => { %>
+          <tr>
+            <td>
+              <a href="/item/<%= it.id %>"><strong><%= it.name %></strong></a>
+              <% if (it.gear_class) { %><span class="tag tag-gold"><%= it.gear_class %></span><% } %><br />
+              <span class="muted"><%= it.description %></span>
+            </td>
+            <td>x<%= it.quantity %></td>
+            <td>
+              <% if (['weapon','armor','vehicle','gadget'].includes(it.category)) { %>
+                <span class="tag tag-blue"><%= it.mastery.tier %> (+<%= it.mastery.bonusPct %>%)</span> (<%= it.item_xp %> XP)
+              <% } else { %>&mdash;<% } %>
+            </td>
+            <td>
+              <div class="inline-form">
+                <% if (['weapon','armor','vehicle'].includes(it.category)) { %>
+                  <form method="POST" action="/inventory/equip">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <input type="hidden" name="slot" value="main" />
+                    <button type="submit" class="btn btn-sm btn-green">Main</button>
+                  </form>
+                  <form method="POST" action="/inventory/equip">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <input type="hidden" name="slot" value="backup" />
+                    <button type="submit" class="btn btn-sm btn-secondary">Backup</button>
+                  </form>
+                <% } else if (it.category === 'gadget') { %>
+                  <form method="POST" action="/inventory/equip">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <input type="hidden" name="slot" value="main" />
+                    <button type="submit" class="btn btn-sm btn-green">Equip</button>
+                  </form>
+                <% } else if (['drug','medical','booster'].includes(it.category)) { %>
+                  <form method="POST" action="/inventory/use">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <button type="submit" class="btn btn-sm btn-gold">Use</button>
+                  </form>
+                <% } %>
+                <form method="POST" action="/inventory/sell">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="item_id" value="<%= it.id %>" />
+                  <button type="submit" class="btn btn-sm btn-secondary">Pawn (<%= formatMoney(it.sell_price) %>)</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>

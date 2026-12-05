@@ -1,0 +1,240 @@
+<% if (user) { %>
+    </main>
+
+    <!-- COLUMN 4: COLLAPSIBLE & MOVABLE QUICK MENU & AROUND TOWN -->
+    <aside class="col-right-actions">
+      <div class="dock-panel" data-panel-id="panel-quick-menu">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">QUICK MENU</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <form method="POST" action="/combat/quick/war-big">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="menu-btn">War Big</button>
+          </form>
+          <form method="POST" action="/combat/quick/war-small">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="menu-btn">War Small</button>
+          </form>
+          <form method="POST" action="/combat/quick/fight-big">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="menu-btn">Fight Big</button>
+          </form>
+          <form method="POST" action="/combat/quick/fight-small">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="menu-btn">Fight Small</button>
+          </form>
+
+          <% [1, 5, 10, 20, 50, 100, 500].forEach((nv) => { %>
+            <form method="POST" action="/crimes/quick/<%= nv %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" class="menu-btn"><%= nv %>nv Crime</button>
+            </form>
+          <% }) %>
+
+          <a class="menu-btn <%= currentPath === '/logs/attack' ? 'active' : '' %>" href="/logs/attack">Attack Log</a>
+          <a class="menu-btn <%= currentPath === '/logs/defense' ? 'active' : '' %>" href="/logs/defense">Defense Log</a>
+        </div>
+      </div>
+
+      <div class="dock-panel" data-panel-id="panel-around-town">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">AROUND TOWN</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <a class="menu-btn" href="/operations">City Operations</a>
+          <a class="menu-btn" href="/realty/rackets">Racket Empires</a>
+          <a class="menu-btn" href="/shops/gun-store">Gun Store</a>
+          <a class="menu-btn" href="/shops/pawn-shop">Pawn Shop</a>
+          <a class="menu-btn" href="/shops/car-lot">Car Lot</a>
+          <a class="menu-btn" href="/shops/pharmacy">Pharmacy</a>
+          <a class="menu-btn" href="/market">Black Market</a>
+          <a class="menu-btn" href="/downtown/search">Search City</a>
+          <a class="menu-btn" href="/hall-of-fame">Gangster Legends</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM 4-COLUMN HOURLY AWARDS BAR -->
+  <footer class="hourly-bar">
+    <div class="hourly-col">
+      <h5>War Lord of the Hour</h5>
+      <% if (hourlyAwards && hourlyAwards.warLord) { %>
+        <div class="hourly-winner"><%= hourlyAwards.warLord.gang_tag ? '[' + hourlyAwards.warLord.gang_tag + '] ' : '' %><%= hourlyAwards.warLord.username %></div>
+        <div class="hourly-sub"><%= hourlyAwards.warLord.cnt %> Wars Won (unique, no bots)</div>
+      <% } else { %>
+        <div class="hourly-winner">no one</div>
+        <div class="hourly-sub">0 Wars Won (unique, no bots)</div>
+      <% } %>
+    </div>
+
+    <div class="hourly-col">
+      <h5>Bounty Hunter of the Hour</h5>
+      <% if (hourlyAwards && hourlyAwards.bountyHunter) { %>
+        <div class="hourly-winner"><%= hourlyAwards.bountyHunter.gang_tag ? '[' + hourlyAwards.bountyHunter.gang_tag + '] ' : '' %><%= hourlyAwards.bountyHunter.username %></div>
+        <div class="hourly-sub"><%= hourlyAwards.bountyHunter.cnt %> Bounties Collected</div>
+      <% } else { %>
+        <div class="hourly-winner">no one</div>
+        <div class="hourly-sub">0 Bounties Collected</div>
+      <% } %>
+    </div>
+
+    <div class="hourly-col">
+      <h5>Brawler of the Hour</h5>
+      <% if (hourlyAwards && hourlyAwards.brawler) { %>
+        <div class="hourly-winner"><%= hourlyAwards.brawler.gang_tag ? '[' + hourlyAwards.brawler.gang_tag + '] ' : '' %><%= hourlyAwards.brawler.username %></div>
+        <div class="hourly-sub"><%= hourlyAwards.brawler.cnt %> Fights Won (unique, no bots)</div>
+      <% } else { %>
+        <div class="hourly-winner">no one</div>
+        <div class="hourly-sub">0 Fights Won (unique, no bots)</div>
+      <% } %>
+    </div>
+
+    <div class="hourly-col">
+      <h5>Thief of the Hour</h5>
+      <% if (hourlyAwards && hourlyAwards.thief) { %>
+        <div class="hourly-winner"><%= hourlyAwards.thief.gang_tag ? '[' + hourlyAwards.thief.gang_tag + '] ' : '' %><%= hourlyAwards.thief.username %></div>
+        <div class="hourly-sub"><%= hourlyAwards.thief.cnt %> Gangsters Mugged (unique)</div>
+      <% } else { %>
+        <div class="hourly-winner">no one</div>
+        <div class="hourly-sub">0 Gangsters Mugged (unique)</div>
+      <% } %>
+    </div>
+  </footer>
+</div>
+<% } %>
+
+<script>
+  setInterval(() => {
+    document.querySelectorAll('[data-countdown]').forEach((el) => {
+      let s = parseInt(el.getAttribute('data-countdown'), 10);
+      if (isNaN(s) || s <= 0) {
+        el.textContent = '0s';
+        return;
+      }
+      s -= 1;
+      el.setAttribute('data-countdown', s);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      el.textContent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+    });
+  }, 1000);
+
+  (function initDockablePanels() {
+    const STORAGE_KEY = 'gi_panel_layout_v2';
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (_) {
+      saved = {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (_) {}
+    }
+
+    let topZ = 1200;
+
+    document.querySelectorAll('.dock-panel').forEach((panel) => {
+      const id = panel.getAttribute('data-panel-id');
+      const header = panel.querySelector('.dock-panel-header');
+      const toggleBtn = panel.querySelector('.dock-toggle-btn');
+      if (!id || !header) return;
+
+      const st = saved[id] || {};
+      if (st.collapsed) {
+        panel.classList.add('is-collapsed');
+        if (toggleBtn) toggleBtn.innerHTML = '+';
+      }
+
+      if (typeof st.left === 'number' && typeof st.top === 'number') {
+        const w = st.width || panel.offsetWidth || 180;
+        const clampedLeft = Math.max(4, Math.min(window.innerWidth - w - 4, st.left));
+        const clampedTop = Math.max(4, Math.min(window.innerHeight - 40, st.top));
+        panel.classList.add('is-floating');
+        panel.style.width = w + 'px';
+        panel.style.left = clampedLeft + 'px';
+        panel.style.top = clampedTop + 'px';
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const collapsed = panel.classList.toggle('is-collapsed');
+          toggleBtn.innerHTML = collapsed ? '+' : '&minus;';
+          saved[id] = { ...(saved[id] || {}), collapsed };
+          saveState();
+        });
+      }
+
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+      let panelWidth = 0;
+
+      function onPointerDown(e) {
+        if (e.target.closest('.dock-toggle-btn')) return;
+        e.preventDefault();
+        const rect = panel.getBoundingClientRect();
+        panelWidth = rect.width;
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        dragging = true;
+        topZ += 1;
+
+        panel.classList.add('is-floating');
+        panel.style.width = panelWidth + 'px';
+        panel.style.left = rect.left + 'px';
+        panel.style.top = rect.top + 'px';
+        panel.style.zIndex = topZ;
+
+        document.addEventListener('pointermove', onPointerMove);
+        document.addEventListener('pointerup', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        const maxLeft = Math.max(4, window.innerWidth - panelWidth - 4);
+        const maxTop = Math.max(4, window.innerHeight - 34);
+        const newLeft = Math.max(4, Math.min(maxLeft, e.clientX - offsetX));
+        const newTop = Math.max(4, Math.min(maxTop, e.clientY - offsetY));
+        panel.style.left = newLeft + 'px';
+        panel.style.top = newTop + 'px';
+      }
+
+      function onPointerUp() {
+        if (!dragging) return;
+        dragging = false;
+        document.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('pointerup', onPointerUp);
+
+        saved[id] = {
+          ...(saved[id] || {}),
+          left: parseInt(panel.style.left, 10) || 0,
+          top: parseInt(panel.style.top, 10) || 0,
+          width: panelWidth,
+        };
+        saveState();
+      }
+
+      header.addEventListener('pointerdown', onPointerDown);
+    });
+
+    const resetBtn = document.getElementById('resetMenusBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.reload();
+      });
+    }
+  })();
+</script>
+</body>
+</html>

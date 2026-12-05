@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Syndicate Bank (<%= user.is_rm ? '2% Respected Gangster Interest' : '1% Standard Interest' %> at Daily Rollover)</h3>
+  <% if (!user.has_bank) { %>
+    <p class="muted mb-2">Open a Bank account for <strong>$2,500</strong> to protect your cash from muggers and earn interest at Rollover.</p>
+    <form method="POST" action="/bank/open">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-green">Open Bank Account ($2,500)</button>
+    </form>
+  <% } else { %>
+    <div class="grid-2">
+      <form method="POST" action="/bank/deposit" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="number" name="amount" min="1" max="<%= Math.max(1, user.cash) %>" value="<%= user.cash %>" />
+        <button type="submit" class="btn btn-green">Deposit Cash</button>
+      </form>
+      <form method="POST" action="/bank/withdraw" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="number" name="amount" min="1" max="<%= Math.max(1, user.bank_cash) %>" value="<%= user.bank_cash %>" />
+        <button type="submit" class="btn btn-secondary">Withdraw Cash</button>
+      </form>
+    </div>
+  <% } %>
+  <hr style="border-color:#30333c; margin:12px 0;" />
+  <form method="POST" action="/bank/rollover-now" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn btn-sm btn-gold">Trigger Daily Rollover Payouts Now (Interest, Job, Territories, Nightclubs &amp; Labs)</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

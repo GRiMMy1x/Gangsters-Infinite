@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %></h3>
+  <p class="muted mb-2"><%= subtitle %></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Type</th><th>Modifiers</th><th>Cash Price</th><th>Points Price</th><th>Buy</th></tr></thead>
+      <tbody>
+        <% items.forEach((it) => { %>
+          <tr>
+            <td>
+              <a href="/item/<%= it.id %>"><strong><%= it.name %></strong></a>
+              <% if (it.gear_class) { %><span class="tag tag-gold"><%= it.gear_class %></span><% } %><br />
+              <span class="muted"><%= it.description %></span>
+            </td>
+            <td><span class="tag"><%= it.category %></span></td>
+            <td>
+              <% if (it.str_mod) { %><span class="tag tag-red">STR +<%= it.str_mod %></span><% } %>
+              <% if (it.def_mod) { %><span class="tag tag-blue">DEF +<%= it.def_mod %></span><% } %>
+              <% if (it.spd_mod) { %><span class="tag tag-green">SPD +<%= it.spd_mod %></span><% } %>
+            </td>
+            <td class="cash-text"><%= it.buy_price > 0 ? formatMoney(it.buy_price) : '—' %></td>
+            <td class="gold-text"><%= it.point_price > 0 ? it.point_price + ' Pts' : '—' %></td>
+            <td>
+              <div class="inline-form">
+                <% if (it.buy_price > 0) { %>
+                  <form method="POST" action="/shops/buy" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <input type="hidden" name="currency" value="cash" />
+                    <input type="number" name="quantity" min="1" max="50" value="1" />
+                    <button type="submit" class="btn btn-sm btn-green">Cash</button>
+                  </form>
+                <% } %>
+                <% if (it.point_price > 0) { %>
+                  <form method="POST" action="/shops/buy">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="item_id" value="<%= it.id %>" />
+                    <input type="hidden" name="currency" value="points" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-sm btn-gold">Pts</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>

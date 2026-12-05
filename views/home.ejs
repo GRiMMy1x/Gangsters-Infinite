@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+
+<div class="profile-wrap">
+  <div class="gp-section-bar">Home Headquarters &mdash; <%= user.username %> (Level <%= user.level %>)</div>
+
+  <div class="grid-3" style="padding:12px;">
+    <div class="card" style="margin-bottom:0;">
+      <h3>Attributes &amp; Training</h3>
+      <p>Strength: <strong><%= user.eff_strength.toLocaleString() %></strong> <span class="muted">(Base <%= user.strength.toFixed(1) %>)</span></p>
+      <p>Defense: <strong><%= user.eff_defense.toLocaleString() %></strong> <span class="muted">(Base <%= user.defense.toFixed(1) %>)</span></p>
+      <p>Speed: <strong><%= user.eff_speed.toLocaleString() %></strong> <span class="muted">(Base <%= user.speed.toFixed(1) %>)</span></p>
+      <p class="muted" style="font-size:11px;">Operations Mastered: <strong><%= user.mastered_ops_count %> / 27</strong> (+<%= (user.mastered_ops_count * 1.5).toFixed(1) %>%)</p>
+      <div class="mt-2 inline-form">
+        <a href="/gym" class="btn btn-sm btn-gold">Train with Points (<%= user.points.toLocaleString() %>)</a>
+        <a href="/academy" class="btn btn-sm btn-secondary">Academy</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3>Equipped Loadout (<%= user.active_gear_class %>)</h3>
+      <p>Weapon: <strong><%= user.primary_weapon_name || 'Fists' %></strong></p>
+      <p>Backup: <strong><%= user.secondary_weapon_name || 'None' %></strong></p>
+      <p>Armor: <strong><%= user.armor_name || 'None' %></strong></p>
+      <p>Vehicle: <strong><%= user.vehicle_name || 'On Foot' %></strong></p>
+      <div class="mt-2">
+        <a href="/inventory" class="btn btn-sm btn-secondary">Manage Inventory</a>
+        <a href="/profile/<%= user.id %>" class="btn btn-sm">My Profile</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3>Empire &amp; Daily Income</h3>
+      <p>Current City: <a href="/city"><strong><%= user.city_name %></strong></a></p>
+      <p>Job: <strong><%= user.job_title ? user.job_title + ' (' + formatMoney(user.job_pay) + '/d)' : 'Unemployed' %></strong></p>
+      <p>Racket Empires: <strong><%= ownedRackets.length %></strong> &middot; Territories: <strong><%= ownedTerritories.length %></strong></p>
+      <p>House: <strong><%= user.house_name %></strong> (Max Awake <%= user.max_awake %>)</p>
+      <div class="mt-2 inline-form">
+        <a href="/operations" class="btn btn-sm btn-gold">Operations</a>
+        <a href="/realty/rackets" class="btn btn-sm btn-green">Rackets</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Recent Events <a href="/events" style="float:right;font-size:11px;">View All</a></h3>
+    <% if (recentEvents.length === 0) { %>
+      <p class="muted">No events yet.</p>
+    <% } else { %>
+      <% recentEvents.forEach((e) => { %>
+        <p style="padding:5px 0; border-bottom:1px solid #262930; font-size:12px;"><%= e.message %></p>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>The Infinite Times &mdash; Headlines <a href="/newspaper" style="float:right;font-size:11px;">Open Paper</a></h3>
+    <% latestNews.forEach((n) => { %>
+      <div style="padding:6px 0; border-bottom:1px solid #262930;">
+        <strong><%= n.headline %></strong>
+        <p class="muted" style="font-size:12px;"><%= n.body %></p>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

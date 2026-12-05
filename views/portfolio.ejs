@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Your Portfolio &mdash; Value: <span class="cash-text"><%= formatMoney(totalValue) %></span> (P/L: <%= netProfit >= 0 ? '+' : '' %><%= formatMoney(netProfit) %>)</h3>
+  <% if (holdings.length > 0) { %>
+    <table class="mb-2">
+      <thead><tr><th>Ticker</th><th>Shares</th><th>Price</th><th>Value</th><th>Sell</th></tr></thead>
+      <tbody>
+        <% holdings.forEach((h) => { %>
+          <tr>
+            <td><span class="tag tag-gold"><%= h.ticker %></span> <%= h.name %></td>
+            <td><%= h.shares %></td>
+            <td class="cash-text"><%= formatMoney(h.current_price) %></td>
+            <td class="cash-text"><%= formatMoney(h.shares * h.current_price) %></td>
+            <td>
+              <form method="POST" action="/portfolio/sell" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="stock_id" value="<%= h.stock_id %>" />
+                <input type="number" name="shares" min="1" max="<%= h.shares %>" value="<%= h.shares %>" />
+                <button type="submit" class="btn btn-sm btn-secondary">Sell</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+  <table>
+    <thead><tr><th>Ticker</th><th>Corporation</th><th>Sector</th><th>Price</th><th>Buy</th></tr></thead>
+    <tbody>
+      <% stocks.forEach((s) => { %>
+        <tr>
+          <td><span class="tag tag-gold"><%= s.ticker %></span></td>
+          <td><strong><%= s.name %></strong></td>
+          <td><%= s.sector %></td>
+          <td class="cash-text"><%= formatMoney(s.current_price) %></td>
+          <td>
+            <form method="POST" action="/portfolio/buy" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="stock_id" value="<%= s.id %>" />
+              <input type="number" name="shares" min="1" value="10" />
+              <button type="submit" class="btn btn-sm btn-green">Buy</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

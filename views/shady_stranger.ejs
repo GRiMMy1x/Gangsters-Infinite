@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Shady Stranger</h3>
+  <p class="muted mb-2">Buy Weed Seeds (Respected Gangster required) or Plutonium for OG Gear Time Travel.</p>
+  <table>
+    <thead><tr><th>Contraband</th><th>Description</th><th>Price</th><th>Buy</th></tr></thead>
+    <tbody>
+      <% items.forEach((it) => { %>
+        <tr>
+          <td><strong><%= it.name %></strong></td>
+          <td class="muted"><%= it.description %></td>
+          <td class="cash-text"><%= formatMoney(it.buy_price) %></td>
+          <td>
+            <form method="POST" action="/downtown/shady-stranger/buy" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="item_id" value="<%= it.id %>" />
+              <input type="number" name="quantity" min="1" max="25" value="1" />
+              <button type="submit" class="btn btn-sm">Buy</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

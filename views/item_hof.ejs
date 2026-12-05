@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= item.name %> &mdash; Item Hall of Fame</h3>
+  <p class="muted mb-2"><%= item.description %> (STR +<%= item.str_mod %> | DEF +<%= item.def_mod %> | SPD +<%= item.spd_mod %>)</p>
+  <table>
+    <thead><tr><th>#</th><th>Owner</th><th>Mastery Rank</th><th>Item XP</th></tr></thead>
+    <tbody>
+      <% holders.forEach((h, i) => { %>
+        <tr>
+          <td><%= i + 1 %></td>
+          <td><a href="/profile/<%= h.user_id %>"><strong><%= h.username %></strong></a></td>
+          <td><span class="tag tag-gold"><%= h.mastery.tier %> (+<%= h.mastery.bonusPct %>%)</span></td>
+          <td><%= h.item_xp %> XP</td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

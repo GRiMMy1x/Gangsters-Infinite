@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Badlands Dog Pound, House, Camp, Pit &amp; Track</h3>
+  <% if (!myDog) { %>
+    <p class="muted mb-2">Adopt a new pup from the Dog Pound for <strong>$50,000</strong> or buy a trained champion from the Dog Market below.</p>
+    <form method="POST" action="/dogs/adopt" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="text" name="name" placeholder="Dog Name" value="Brutus" style="width:160px;" required />
+      <select name="breed" style="width:160px;"><option>Pitbull</option><option>Rottweiler</option><option>Greyhound</option><option>Doberman</option></select>
+      <button type="submit" class="btn btn-green">Adopt Dog ($50,000)</button>
+    </form>
+  <% } else { %>
+    <p><strong><%= myDog.name %></strong> (<%= myDog.breed %>) &mdash; Power: <strong><%= myDog.power %></strong> | Speed: <strong><%= myDog.speed %></strong> | Bite: <strong><%= myDog.bite %></strong> | Hunger: <strong><%= myDog.hunger %>%</strong></p>
+    <p class="muted mb-2">Dog Fights Won: <%= myDog.fights_won %> &middot; Dog Races Won: <%= myDog.races_won %> <% if (myDog.for_sale_price > 0) { %>&middot; <span class="gold-text">Listed for <%= formatMoney(myDog.for_sale_price) %></span><% } %></p>
+    <div class="inline-form mb-2">
+      <form method="POST" action="/dogs/action">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="act" value="feed" />
+        <button type="submit" class="btn btn-sm btn-secondary">Feed ($500)</button>
+      </form>
+      <form method="POST" action="/dogs/action">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="act" value="train" />
+        <button type="submit" class="btn btn-sm btn-gold">Supertrain at Dog Camp (5 Pts)</button>
+      </form>
+      <form method="POST" action="/dogs/action" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="act" value="fight" />
+        <input type="number" name="bet" min="1000" value="5000" />
+        <button type="submit" class="btn btn-sm">Dog Fight</button>
+      </form>
+      <form method="POST" action="/dogs/action" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="act" value="race" />
+        <input type="number" name="bet" min="1000" value="5000" />
+        <button type="submit" class="btn btn-sm btn-green">Dog Race</button>
+      </form>
+    </div>
+    <form method="POST" action="/dogs/sell" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="number" name="price" min="1000" value="65000" />
+      <button type="submit" class="btn btn-sm btn-secondary">List on Dog Market</button>
+    </form>
+  <% } %>
+</div>
+
+<div class="card">
+  <h3>Badlands Dog Market (<%= marketDogs.length %> Trained Dogs for Sale)</h3>
+  <% if (marketDogs.length === 0) { %>
+    <p class="muted">No dogs currently listed on the Dog Market.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Dog</th><th>Breed</th><th>Stats (PWR / SPD / BITE)</th><th>Record</th><th>Price</th><th>Buy</th></tr></thead>
+      <tbody>
+        <% marketDogs.forEach((d) => { %>
+          <tr>
+            <td><strong><%= d.name %></strong> <span class="muted">(Owner: <%= d.owner_name %>)</span></td>
+            <td><%= d.breed %></td>
+            <td><%= d.power %> / <%= d.speed %> / <%= d.bite %></td>
+            <td><%= d.fights_won %>W Fights &middot; <%= d.races_won %>W Races</td>
+            <td class="cash-text"><%= formatMoney(d.for_sale_price) %></td>
+            <td>
+              <form method="POST" action="/dogs/buy-market">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="dog_id" value="<%= d.id %>" />
+                <button type="submit" class="btn btn-sm btn-green">Buy Dog</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

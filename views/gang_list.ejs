@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>All Syndicates &amp; Gangs</h3>
+  <table>
+    <thead><tr><th>Tag</th><th>Gang Name</th><th>Boss</th><th>Members</th><th>Respect</th><th>Vault</th></tr></thead>
+    <tbody>
+      <% gangs.forEach((g) => { %>
+        <tr>
+          <td><span class="tag tag-blue">[<%= g.tag %>]</span></td>
+          <td><strong><%= g.name %></strong></td>
+          <td><%= g.leader_name || 'None' %></td>
+          <td><%= g.member_count %></td>
+          <td class="gold-text"><%= g.respect %></td>
+          <td class="cash-text"><%= formatMoney(g.vault_cash) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Crime Jobs (Available Nerve: <%= user.nerve %> / <%= user.max_nerve %>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Crime</th><th>Lv</th><th>Nerve</th><th>Payout</th><th>XP</th><th>Chance</th><th>Action</th></tr></thead>
+      <tbody>
+        <% crimes.forEach((c) => { %>
+          <tr>
+            <td><strong><%= c.name %></strong><br /><span class="muted"><%= c.description %></span></td>
+            <td><%= c.min_level %></td>
+            <td><strong><%= c.nerve_cost %>nv</strong></td>
+            <td class="cash-text"><%= formatMoney(c.min_cash) %> &ndash; <%= formatMoney(c.max_cash) %></td>
+            <td>+<%= c.xp_reward %> XP</td>
+            <td><span class="tag <%= c.chance >= 65 ? 'tag-green' : 'tag-gold' %>"><%= c.chance %>%</span></td>
+            <td>
+              <form method="POST" action="/crimes/do">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="crime_id" value="<%= c.id %>" />
+                <button type="submit" class="btn btn-sm">Commit</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>

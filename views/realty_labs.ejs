@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %> (Respected Gangster Required)</h3>
+  <p class="muted mb-2">Current Lab Level in <%= user.city_name %>: <strong><%= lab ? 'Level ' + lab.level + ' (' + formatMoney(lab.level * 15000) + '/day)' : 'None' %></strong></p>
+  <form method="POST" action="/realty/labs/buy">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn btn-gold">Build / Upgrade Lab ($75,000)</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+
+<div class="profile-wrap">
+  <div class="gp-section-bar">
+    <%= battle.mode.toUpperCase() %> BATTLE REPORT &mdash;
+    <span style="color:<%= battle.won ? '#4ade80' : '#ef4444' %>;"><%= battle.won ? 'VICTORY' : 'DEFEAT' %></span>
+  </div>
+
+  <div class="grid-2" style="padding:12px;">
+    <div class="card" style="margin-bottom:0; text-align:center;">
+      <h3><a href="/profile/<%= battle.attackerSnap.id %>"><%= battle.attackerSnap.username %></a> (Lv.<%= battle.attackerSnap.level %>)</h3>
+      <img src="<%= battle.attackerSnap.avatar_url %>" alt="<%= battle.attackerSnap.username %>" style="width:76px;height:76px;border:2px solid #374151;margin:0 auto 6px;" />
+      <p>HP Remaining: <strong><%= battle.attackerSnap.hpEnd %> / <%= battle.attackerSnap.hpMax %></strong></p>
+      <p class="muted">STR: <%= battle.attackerSnap.str.toLocaleString() %> &middot; DEF: <%= battle.attackerSnap.def.toLocaleString() %> &middot; SPD: <%= battle.attackerSnap.spd.toLocaleString() %></p>
+      <p class="muted" style="font-size:11px;">Weapon: <%= battle.attackerSnap.weapon %> &middot; Armor: <%= battle.attackerSnap.armor %> &middot; Ride: <%= battle.attackerSnap.vehicle %></p>
+    </div>
+
+    <div class="card" style="margin-bottom:0; text-align:center;">
+      <h3><a href="/profile/<%= battle.defenderSnap.id %>"><%= battle.defenderSnap.username %></a> (Lv.<%= battle.defenderSnap.level %>)</h3>
+      <img src="<%= battle.defenderSnap.avatar_url %>" alt="<%= battle.defenderSnap.username %>" style="width:76px;height:76px;border:2px solid #374151;margin:0 auto 6px;" />
+      <p>HP Remaining: <strong><%= battle.defenderSnap.hpEnd %> / <%= battle.defenderSnap.hpMax %></strong></p>
+      <p class="muted">STR: <%= battle.defenderSnap.str.toLocaleString() %> &middot; DEF: <%= battle.defenderSnap.def.toLocaleString() %> &middot; SPD: <%= battle.defenderSnap.spd.toLocaleString() %></p>
+      <p class="muted" style="font-size:11px;">Weapon: <%= battle.defenderSnap.weapon %> &middot; Armor: <%= battle.defenderSnap.armor %> &middot; Ride: <%= battle.defenderSnap.vehicle %></p>
+    </div>
+  </div>
+
+  <div style="padding:0 12px 12px;">
+    <div class="alert alert-<%= battle.won ? 'success' : 'error' %>">
+      <%= battle.summary %>
+      <% if (battle.itemXpEarned > 0) { %> (+<%= battle.itemXpEarned %> Weapon/Armor/Vehicle Mastery XP)<% } %>
+    </div>
+
+    <div class="card" style="margin-bottom:8px;">
+      <h3>Round-by-Round Combat Log</h3>
+      <div style="max-height:240px; overflow-y:auto; font-family:monospace; font-size:12px;">
+        <% battle.rounds.forEach((line) => { %>
+          <p style="padding:3px 0; border-bottom:1px dashed #222630;"><%= line %></p>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="inline-form">
+      <a href="/players" class="btn btn-sm">Back to Fight List</a>
+      <a href="/profile/<%= battle.defenderSnap.id %>" class="btn btn-sm btn-secondary">View <%= battle.defenderSnap.username %>'s Profile</a>
+      <% if (battle.won && !user.in_jail && !user.in_hospital) { %>
+        <form method="POST" action="/combat/action" style="display:inline;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="target_id" value="<%= battle.defenderSnap.id %>" />
+          <input type="hidden" name="action" value="<%= battle.mode %>" />
+          <button type="submit" class="btn btn-sm btn-gold">Attack Again</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

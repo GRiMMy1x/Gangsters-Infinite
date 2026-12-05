@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Fight List (<%= scope === 'all' ? 'All Cities' : user.city_name %>)</h3>
+  <div class="mb-2">
+    <a href="/players?scope=city" class="btn btn-sm btn-secondary">Current City</a>
+    <a href="/players?scope=all" class="btn btn-sm btn-secondary">All Cities</a>
+    <% if (isSniper) { %><span class="tag tag-green">Sniper Scope Active: Seeing All Cities &amp; WP Targets!</span><% } %>
+    <% if (isThief) { %><span class="tag tag-gold">Thief Mug List Active: 2x Mugging Payout!</span><% } %>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Gangster</th><th>Lv</th><th>City</th><th>Status</th><th>Bounty</th><th>Combat</th></tr></thead>
+      <tbody>
+        <% players.forEach((p) => { %>
+          <tr>
+            <td>
+              <a href="/profile/<%= p.id %>" class="<%= p.bot_type === 'hitlist_bot' ? 'bot-red-name' : '' %>"><strong><%= p.username %></strong></a>
+              <% if (p.gang_tag) { %><span class="tag tag-blue">[<%= p.gang_tag %>]</span><% } %>
+              <% if (p.bot_type === 'hitlist_bot') { %><span class="tag tag-red">KINGPIN</span><% } %>
+            </td>
+            <td><%= p.level %></td>
+            <td><%= p.city_name %></td>
+            <td>
+              <% if (p.jail_until > now) { %><span class="tag tag-gold">Jailed</span>
+              <% } else if (p.hospital_until > now) { %><span class="tag tag-red">Hospital</span>
+              <% } else { %><span class="tag tag-green">Active</span><% } %>
+            </td>
+            <td class="gold-text"><%= p.bounty_total > 0 ? formatMoney(p.bounty_total) : '—' %></td>
+            <td>
+              <div class="inline-form">
+                <form method="POST" action="/duel/start/<%= p.id %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-sm btn-gold">Duel (15E)</button>
+                </form>
+                <form method="POST" action="/combat/action">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="target_id" value="<%= p.id %>" />
+                  <input type="hidden" name="action" value="war" />
+                  <button type="submit" class="btn btn-sm">War</button>
+                </form>
+                <form method="POST" action="/combat/action">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="target_id" value="<%= p.id %>" />
+                  <input type="hidden" name="action" value="fist" />
+                  <button type="submit" class="btn btn-sm btn-secondary">Fist</button>
+                </form>
+                <form method="POST" action="/combat/action">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="target_id" value="<%= p.id %>" />
+                  <input type="hidden" name="action" value="mug" />
+                  <button type="submit" class="btn btn-sm btn-green">Mug</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>

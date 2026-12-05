@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Search Downtown &mdash; <%= user.city_name %></h3>
+  <p class="muted mb-2">Search each city once a day for easy Cash and Points! Cartel Gear increases luck.</p>
+  <% if (searchedToday) { %>
+    <p class="tag tag-gold">You already searched <%= user.city_name %> today. Travel to another city or return tomorrow!</p>
+  <% } else { %>
+    <form method="POST" action="/downtown/search">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-green">Search <%= user.city_name %> Alleys Now</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,99 @@
+<%- include('partials/header') %>
+<% if (myGang) { %>
+<div class="card">
+  <h3>[<%= myGang.tag %>] <%= myGang.name %> &mdash; Vault: <span class="cash-text"><%= formatMoney(myGang.vault_cash) %></span> | Respect: <span class="gold-text"><%= myGang.respect %></span></h3>
+  <p class="muted mb-2"><%= myGang.description %></p>
+  <div class="inline-form mb-2">
+    <form method="POST" action="/gangs/vault" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="action" value="deposit" />
+      <input type="number" name="amount" min="1" value="5000" />
+      <button type="submit" class="btn btn-sm btn-green">Deposit Vault</button>
+    </form>
+    <% if (myGang.leader_id === user.id) { %>
+      <form method="POST" action="/gangs/vault" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="action" value="withdraw" />
+        <input type="number" name="amount" min="1" value="5000" />
+        <button type="submit" class="btn btn-sm btn-gold">Withdraw (Boss)</button>
+      </form>
+    <% } %>
+    <% if (myGang.leader_id === user.id) { %>
+      <form method="POST" action="/gangs/banner" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="text" name="banner_text" value="<%= myGang.banner_text || myGang.name %>" maxlength="32" style="width:165px;" />
+        <button type="submit" class="btn btn-sm">Set Banner</button>
+      </form>
+    <% } %>
+    <form method="POST" action="/gangs/leave">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-sm btn-secondary">Leave Gang</button>
+    </form>
+  </div>
+  <table>
+    <thead><tr><th>Member</th><th>Rank</th><th>Level</th><th>Stats</th><th>Promote/Demote</th></tr></thead>
+    <tbody>
+      <% members.forEach((m) => { %>
+        <tr>
+          <td><a href="/profile/<%= m.id %>"><strong><%= m.username %></strong></a></td>
+          <td><span class="tag tag-gold"><%= m.gang_rank %></span></td>
+          <td><%= m.level %></td>
+          <td><%= m.total_stats %></td>
+          <td>
+            <% if (myGang.leader_id === user.id && m.id !== user.id) { %>
+              <form method="POST" action="/gangs/rank" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="member_id" value="<%= m.id %>" />
+                <select name="rank" style="width:125px;">
+                  <% ['UnderBoss','Consigliere','Capo','Lieutenant','Soldier','Recruit'].forEach((rk) => { %>
+                    <option value="<%= rk %>" <%= m.gang_rank === rk ? 'selected' : '' %>><%= rk %></option>
+                  <% }) %>
+                </select>
+                <button type="submit" class="btn btn-sm">Set</button>
+              </form>
+            <% } else { %>&mdash;<% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+<div class="card">
+  <h3>Create a Gang ($25,000)</h3>
+  <form method="POST" action="/gangs/create" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="text" name="name" placeholder="Gang Name" style="width:180px;" required />
+    <input type="text" name="tag" placeholder="TAG" maxlength="5" style="width:80px;" required />
+    <input type="text" name="description" placeholder="Motto" style="width:200px;" />
+    <button type="submit" class="btn">Create Gang</button>
+  </form>
+</div>
+<% } %>
+
+<div class="card">
+  <h3>All Gangs</h3>
+  <table>
+    <thead><tr><th>Gang</th><th>Boss</th><th>Members</th><th>Respect</th><th>Join</th></tr></thead>
+    <tbody>
+      <% allGangs.forEach((g) => { %>
+        <tr>
+          <td>[<%= g.tag %>] <strong><%= g.name %></strong></td>
+          <td><%= g.leader_name %></td>
+          <td><%= g.member_count %></td>
+          <td><%= g.respect %></td>
+          <td>
+            <% if (!user.gang_id) { %>
+              <form method="POST" action="/gangs/join">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="gang_id" value="<%= g.id %>" />
+                <button type="submit" class="btn btn-sm btn-green">Join</button>
+              </form>
+            <% } else { %>&mdash;<% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

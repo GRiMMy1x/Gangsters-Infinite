@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Edit Profile</h3>
+  <form method="POST" action="/edit-profile">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Gender (Determines King or Queen Throne)</label>
+        <select name="gender">
+          <option value="Male" <%= user.gender === 'Male' ? 'selected' : '' %>>Male</option>
+          <option value="Female" <%= user.gender === 'Female' ? 'selected' : '' %>>Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Daily Rollover Hour (0–23, changeable once every 30 days)</label>
+        <input type="number" name="rollover_hour" min="0" max="23" value="<%= user.rollover_hour %>" />
+      </div>
+    </div>
+    <div class="form-group"><label>Avatar Image URL</label><input type="text" name="avatar_url" value="<%= user.avatar_url %>" /></div>
+    <div class="form-group"><label>Profile Anthem / YouTube Link</label><input type="text" name="profile_media_url" value="<%= user.profile_media_url %>" placeholder="https://youtu.be/..." /></div>
+    <div class="form-group"><label>Gangster Bio</label><textarea name="bio" rows="3"><%= user.bio %></textarea></div>
+    <div class="form-group">
+      <label style="display:inline-flex;align-items:center;gap:6px;">
+        <input type="checkbox" name="allow_romance" value="1" <%= user.allow_romance ? 'checked' : '' %> /> Allow Family Growth
+      </label>
+    </div>
+    <button type="submit" class="btn btn-green">Save Settings</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Targets Hit Book</h3>
+  <form method="POST" action="/targets/add" class="inline-form mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <select name="target_id" style="width:200px;">
+      <% allPlayers.forEach((p) => { %><option value="<%= p.id %>"><%= p.username %> (Lv.<%= p.level %>)</option><% }) %>
+    </select>
+    <input type="text" name="note" placeholder="Note..." style="width:220px;" />
+    <button type="submit" class="btn btn-sm btn-gold">+ Save Target</button>
+  </form>
+  <table>
+    <thead><tr><th>Target</th><th>City</th><th>Note</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% targets.forEach((t) => { %>
+        <tr>
+          <td><a href="/profile/<%= t.id %>"><strong><%= t.username %></strong></a> (Lv.<%= t.level %>)</td>
+          <td><%= t.city_name %></td>
+          <td class="muted"><%= t.note %></td>
+          <td>
+            <div class="inline-form">
+              <form method="POST" action="/combat/action">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="target_id" value="<%= t.id %>" />
+                <input type="hidden" name="action" value="war" />
+                <button type="submit" class="btn btn-sm">War</button>
+              </form>
+              <form method="POST" action="/combat/action">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="target_id" value="<%= t.id %>" />
+                <input type="hidden" name="action" value="mug" />
+                <button type="submit" class="btn btn-sm btn-green">Mug</button>
+              </form>
+              <form method="POST" action="/targets/remove">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="entry_id" value="<%= t.entry_id %>" />
+                <button type="submit" class="btn btn-sm btn-secondary">X</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

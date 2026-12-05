@@ -1,0 +1,113 @@
+<%- include('partials/header') %>
+
+<% if (activeBomb) { %>
+  <div class="alert alert-error">
+    <strong>DIRTY BOMB ALERT IN <%= user.city_name.toUpperCase() %>!</strong><br />
+    <span style="color:#fde047;"><%= activeBomb.clue_text || 'Cut the live wire before detonation!' %></span>
+    <form method="POST" action="/dirty-bomb/defuse" class="inline-form" style="margin-top:6px;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <% ['Red', 'Blue', 'Green', 'Yellow'].forEach((w) => { %>
+        <button type="submit" name="wire" value="<%= w %>" class="btn btn-sm"><%= w %> Wire</button>
+      <% }) %>
+    </form>
+  </div>
+<% } %>
+
+<div class="city-hub-backdrop">
+  <div class="hub-grid-6">
+    <div class="hub-box">
+      <div class="section-header-bar">MARKET PLACE</div>
+      <a class="menu-btn" href="/shops/gun-store">Gun Store</a>
+      <a class="menu-btn" href="/shops/pawn-shop">Pawn Shop</a>
+      <a class="menu-btn" href="/shops/upgrade-shop">Upgrade Shop</a>
+      <a class="menu-btn" href="/market">Black Market</a>
+      <a class="menu-btn" href="/shops/car-lot">Car Lot</a>
+      <a class="menu-btn" href="/shops/pharmacy">Pharmacy</a>
+      <a class="menu-btn" href="/chapel">The Chapel</a>
+    </div>
+
+    <div class="hub-box">
+      <div class="section-header-bar">GAMBLING</div>
+      <a class="menu-btn" href="/gambling/5050-cash">50/50 Cash</a>
+      <a class="menu-btn" href="/gambling/5050-points">50/50 Points</a>
+      <a class="menu-btn" href="/gambling/cash-lottery">Cash Lottery</a>
+      <a class="menu-btn" href="/gambling/point-lottery">Point Lottery</a>
+      <a class="menu-btn" href="/gambling/blackjack">BlackJack</a>
+      <a class="menu-btn" href="/gambling/slots">Slot Machine</a>
+      <a class="menu-btn" href="/gambling/craps">Craps</a>
+    </div>
+
+    <div class="hub-box">
+      <div class="section-header-bar">DOWNTOWN</div>
+      <a class="menu-btn" href="/operations" style="color:var(--gold);font-weight:700;">Syndicate Operations</a>
+      <a class="menu-btn" href="/downtown/shady-stranger">Shady Stranger</a>
+      <a class="menu-btn" href="/downtown/search">Search Downtown</a>
+      <a class="menu-btn" href="/downtown/jobs">Job Center</a>
+      <a class="menu-btn" href="/downtown/pi">Syndicate Intel (P.I.)</a>
+      <a class="menu-btn" href="/downtown/cemetery">Cemetery</a>
+      <a class="menu-btn" href="/downtown/territories">Territories</a>
+      <a class="menu-btn" href="/downtown/gang-wars">Gang Wars</a>
+      <a class="menu-btn" href="/downtown/luckys-hideout" style="color:var(--gold);">Lucky's Hideout (LV)</a>
+    </div>
+
+    <div class="hub-box">
+      <div class="section-header-bar">INFINITE REALTY</div>
+      <a class="menu-btn" href="/realty/rackets" style="color:#4ade80;font-weight:700;">Racket Empires</a>
+      <a class="menu-btn" href="/realty/manage">Manage Property</a>
+      <a class="menu-btn" href="/realty/houses">Buy House</a>
+      <a class="menu-btn" href="/realty/land">Buy &amp; Sell Land</a>
+      <a class="menu-btn" href="/realty/labs">Buy &amp; Sell Labs</a>
+    </div>
+
+    <div class="hub-box">
+      <div class="section-header-bar">TRAVEL &amp; ARENAS</div>
+      <a class="menu-btn" href="/travel">Bus Station &amp; Airport</a>
+      <a class="menu-btn" href="/cage-match" style="color:#fca5a5;">Badlands Cage Match</a>
+      <a class="menu-btn" href="/racing" style="color:#93c5fd;">Detroit Street Racing</a>
+      <a class="menu-btn" href="/dogs" style="color:#86efac;">Badlands Pit &amp; Track</a>
+    </div>
+
+    <div class="hub-box">
+      <div class="section-header-bar">TOWN HALL</div>
+      <a class="menu-btn" href="/hall-of-fame">Gangster Legends</a>
+      <a class="menu-btn" href="/world-stats">World Stats</a>
+      <a class="menu-btn" href="/gang-list">Gang List</a>
+      <a class="menu-btn" href="/search">Player Search</a>
+    </div>
+  </div>
+</div>
+
+<div class="throne-row">
+  <div class="throne-card">
+    <h4>King of <%= currentCity.name %> <span class="muted" style="font-size:11px;">(Earns 2.5% City Tax)</span></h4>
+    <% if (king) { %>
+      <img src="<%= king.avatar_url %>" alt="<%= king.username %>" class="throne-avatar" />
+      <div>
+        <% if (king.gang_tag) { %><span class="hud-tag">[<%= king.gang_tag %>]</span> <% } %>
+        <a href="/profile/<%= king.id %>"><strong><%= king.username %></strong></a>
+      </div>
+      <form method="POST" action="/throne/challenge">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="role" value="king" />
+        <button type="submit" class="throne-btn">Challenge Throne</button>
+      </form>
+    <% } %>
+  </div>
+
+  <div class="throne-card">
+    <h4>Queen of <%= currentCity.name %> <span class="muted" style="font-size:11px;">(Earns 2.5% City Tax)</span></h4>
+    <% if (queen) { %>
+      <img src="<%= queen.avatar_url %>" alt="<%= queen.username %>" class="throne-avatar" />
+      <div>
+        <% if (queen.gang_tag) { %><span class="hud-tag">[<%= queen.gang_tag %>]</span> <% } %>
+        <a href="/profile/<%= queen.id %>"><strong><%= queen.username %></strong></a>
+      </div>
+      <form method="POST" action="/throne/challenge">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="role" value="queen" />
+        <button type="submit" class="throne-btn">Challenge Throne</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/footer') %>

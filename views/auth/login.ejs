@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align:center; margin-bottom:14px;">
+      <div class="gi-reloaded-sub">SYNDICATE EDITION</div>
+      <div class="gi-main-logo" style="font-size:28px;">GANGSTERS <span>INFINITE</span></div>
+    </div>
+    <% if (flash) { %>
+      <div class="alert alert-<%= flash.type %>"><%= flash.message %></div>
+    <% } %>
+    <form method="POST" action="/login">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div class="form-group"><label>Username</label><input type="text" name="username" required autofocus /></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" required /></div>
+      <button type="submit" class="btn btn-gold" style="width:100%;">Enter Gangsters Infinite</button>
+    </form>
+    <p class="muted mt-2" style="text-align:center;">New Gangster? <a href="/register">Create an Account</a></p>
+    <div class="card mt-2" style="font-size:11.5px; margin-bottom:0;">
+      <strong>Quick Demo Logins:</strong><br />
+      Demo Kingpin (Lv. 50): <code>GRiMMy</code> / <code>grimmy123</code><br />
+      Staff Admin: <code>admin</code> / <code>admin123</code>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

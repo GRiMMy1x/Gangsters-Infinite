@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Syndicate Intel (Private Investigator)</h3>
+  <form method="GET" action="/downtown/pi" class="inline-form mb-2">
+    <input type="text" name="q" placeholder="Enter gangster username..." value="<%= q %>" style="width:240px;" required />
+    <button type="submit" class="btn btn-sm">Locate</button>
+  </form>
+  <% if (q && !result) { %><p class="muted">No gangster found matching "<%= q %>".</p><% } %>
+  <% if (result) { %>
+    <div class="alert alert-info">
+      <strong><%= result.username %></strong> (Lv.<%= result.level %>) is currently in <strong><%= result.city_name %></strong> &mdash;
+      Status: <strong><%= result.jail_until > now ? 'In Jail' : result.hospital_until > now ? 'In Hospital' : 'Active on the Streets' %></strong>.
+      <a href="/profile/<%= result.id %>" style="margin-left:10px;">Open Profile &rarr;</a>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

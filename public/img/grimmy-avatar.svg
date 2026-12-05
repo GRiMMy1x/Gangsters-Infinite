@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#3a0b0b"/>
+      <stop offset="65%" stop-color="#14161a"/>
+      <stop offset="100%" stop-color="#07080a"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4d8e0"/>
+      <stop offset="100%" stop-color="#6b7280"/>
+    </linearGradient>
+  </defs>
+  <rect width="140" height="140" fill="url(#bg)" stroke="#3f4451" stroke-width="3"/>
+  <ellipse cx="70" cy="43" rx="44" ry="9" fill="#181a1f" stroke="#4b5563" stroke-width="1.5"/>
+  <path d="M40 42 C43 22, 97 22, 100 42 Z" fill="#1f232b" stroke="#4b5563" stroke-width="1.5"/>
+  <rect x="41" y="37" width="58" height="4" fill="#b91c1c"/>
+  <path d="M48 45 C48 35, 92 35, 92 45 L90 67 C90 75, 81 80, 78 82 L78 90 L62 90 L62 82 C59 80, 50 75, 50 67 Z" fill="url(#metal)" stroke="#111" stroke-width="1.5"/>
+  <ellipse cx="60" cy="58" rx="7" ry="6" fill="#090a0c"/>
+  <ellipse cx="80" cy="58" rx="7" ry="6" fill="#090a0c"/>
+  <circle cx="60" cy="58" r="2.2" fill="#ef4444"/>
+  <circle cx="80" cy="58" r="2.2" fill="#ef4444"/>
+  <polygon points="70,63 66,71 74,71" fill="#090a0c"/>
+  <line x1="65" y1="81" x2="65" y2="90" stroke="#111" stroke-width="1.5"/>
+  <line x1="70" y1="81" x2="70" y2="90" stroke="#111" stroke-width="1.5"/>
+  <line x1="75" y1="81" x2="75" y2="90" stroke="#111" stroke-width="1.5"/>
+  <rect x="75" y="79" width="24" height="4" rx="1" transform="rotate(14 75 79)" fill="#78350f"/>
+  <circle cx="99" cy="85" r="2.5" fill="#f97316"/>
+  <path d="M26 118 L44 92 L96 92 L114 118 Z" fill="#111318" stroke="#374151" stroke-width="1.5"/>
+  <polygon points="70,92 65,112 75,112" fill="#b91c1c"/>
+  <rect x="24" y="102" width="76" height="6" rx="2" fill="#374151"/>
+  <circle cx="62" cy="109" r="8" fill="#1f2937" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="70" y="132" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="18" letter-spacing="1.5" fill="#84cc16" stroke="#000" stroke-width="0.8">GRiMMy</text>
+</svg>

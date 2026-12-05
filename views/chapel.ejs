@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Gangster Chapel</h3>
+  <% if (user.partner_id) { %>
+    <p class="mb-2">You are married to <strong><%= user.partner_name %></strong>! Visit <a href="/family">Account &rarr; Family</a> to have Gangster kids.</p>
+    <form method="POST" action="/chapel/divorce">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-secondary">File for Divorce</button>
+    </form>
+  <% } else { %>
+    <p class="muted mb-2">Marry another Gangster ($5,000 fee) to start a Gangster Family.</p>
+    <form method="POST" action="/chapel/marry" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <select name="partner_id" style="width:240px;">
+        <% candidates.forEach((c) => { %>
+          <option value="<%= c.id %>"><%= c.username %> (Lv. <%= c.level %>)</option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-green">Marry ($5,000)</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Trophies, Achievements &amp; Medals</h3>
+  <p class="mb-2">Current Trophy Rank: <span class="tag tag-gold"><%= trophy %></span> (<%= unlocked.length %> Achievements Unlocked &middot; <%= medals.length %> Medals)</p>
+  <div class="grid-2">
+    <div>
+      <h3>Unlocked Achievements</h3>
+      <% if (unlocked.length === 0) { %><p class="muted">Keep grinding Wars, Crimes, Fist Fights, and Levels to unlock Achievements!</p><% } %>
+      <% unlocked.forEach((a) => { %><p><strong><%= a.ach_name %></strong> (+<%= a.points_awarded %> Pts)</p><% }) %>
+    </div>
+    <div>
+      <h3>Earned Medals</h3>
+      <% if (medals.length === 0) { %><p class="muted">Take out Hitlist Bots, defuse Dirty Bombs, or win Cage Matches for Medals!</p><% } %>
+      <% medals.forEach((m) => { %><p><span class="tag tag-gold"><%= m.medal_name %></span> &mdash; <%= m.description %></p><% }) %>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

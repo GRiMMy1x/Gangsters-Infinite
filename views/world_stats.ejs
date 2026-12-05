@@ -1,0 +1,8 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>World Stats</h3>
+  <p>Registered Gangsters: <strong><%= stats.totalPlayers %></strong> &middot; Active Bots: <strong><%= stats.totalBots %></strong></p>
+  <p>Total Economy Cash: <span class="cash-text"><%= formatMoney(stats.totalCash) %></span> &middot; Total Points: <span class="gold-text"><%= stats.totalPoints.toLocaleString() %></span></p>
+  <p>Syndicates: <strong><%= stats.totalGangs %></strong> &middot; Total Fights Logged: <strong><%= stats.totalWars %></strong> &middot; Open Hit List Pool: <span class="gold-text"><%= formatMoney(stats.openBounties) %></span></p>
+</div>
+<%- include('partials/footer') %>

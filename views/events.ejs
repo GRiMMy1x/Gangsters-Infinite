@@ -1,0 +1,6 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Events Log <form method="POST" action="/events/clear" style="float:right;"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" class="btn btn-sm btn-secondary">Clear</button></form></h3>
+  <% events.forEach((e) => { %><p style="padding:5px 0;border-bottom:1px solid #222;"><%= e.message %></p><% }) %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,349 @@
+<%- include('partials/header') %>
+
+<div class="profile-wrap">
+  <div class="gp-section-bar">Staff Command Center &mdash; Full Administrative Power</div>
+
+  <div class="grid-2" style="padding:12px;">
+    <!-- PANEL 1: FULL PLAYER ACCOUNT & ATTRIBUTE EDITOR -->
+    <div class="card" style="margin-bottom:0;">
+      <h3>1. Player Account, Level, Economy &amp; Attribute Editor</h3>
+      <form method="POST" action="/admin/edit-player" id="adminPlayerForm">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="form-group">
+          <label>Select Target Player (or click "Inspect" in Roster below)</label>
+          <select name="user_id" id="admUserSelect">
+            <% users.forEach((u) => { %>
+              <option value="<%= u.id %>"
+                data-level="<%= u.level %>"
+                data-cash="<%= u.cash %>"
+                data-bank="<%= u.bank_cash %>"
+                data-points="<%= u.points %>"
+                data-ref="<%= u.referral_points %>"
+                data-stars="<%= u.wanted_stars %>"
+                data-city="<%= u.city_id %>"
+                data-gear="<%= u.active_gear_class %>"
+                data-maxhp="<%= u.max_hp %>"
+                data-maxen="<%= u.max_energy %>"
+                data-maxnv="<%= u.max_nerve %>"
+                data-maxaw="<%= u.max_awake %>"
+                data-str="<%= u.strength %>"
+                data-def="<%= u.defense %>"
+                data-spd="<%= u.speed %>">
+                #<%= u.id %> <%= u.username %> (Lv.<%= u.level %>) <%= u.is_admin ? '[STAFF]' : '' %> <%= u.is_banned ? '[BANNED]' : '' %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group"><label>Set Level</label><input type="number" name="level" id="admLevel" value="<%= users[0]?.level || 1 %>" min="1" /></div>
+          <div class="form-group"><label>Set Pocket Cash</label><input type="number" name="cash" id="admCash" value="<%= users[0]?.cash || 0 %>" min="0" /></div>
+          <div class="form-group"><label>Set Bank Cash</label><input type="number" name="bank_cash" id="admBank" value="<%= users[0]?.bank_cash || 0 %>" min="0" /></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group"><label>Set Points</label><input type="number" name="points" id="admPoints" value="<%= users[0]?.points || 0 %>" min="0" /></div>
+          <div class="form-group"><label>Referral Points</label><input type="number" name="referral_points" id="admRef" value="<%= users[0]?.referral_points || 0 %>" min="0" /></div>
+          <div class="form-group"><label>Wanted Stars (0–12)</label><input type="number" name="wanted_stars" id="admStars" value="<%= users[0]?.wanted_stars || 0 %>" min="0" max="12" /></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group"><label>Base Strength</label><input type="number" step="any" name="strength" id="admStr" value="<%= users[0]?.strength || 15 %>" /></div>
+          <div class="form-group"><label>Base Defense</label><input type="number" step="any" name="defense" id="admDef" value="<%= users[0]?.defense || 15 %>" /></div>
+          <div class="form-group"><label>Base Speed</label><input type="number" step="any" name="speed" id="admSpd" value="<%= users[0]?.speed || 15 %>" /></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Teleport to City</label>
+            <select name="city_id" id="admCity">
+              <% cities.forEach((c) => { %><option value="<%= c.id %>"><%= c.name %> (<%= c.code %>)</option><% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Active Gear Class</label>
+            <select name="active_gear_class" id="admGear">
+              <% gearClasses.forEach((gc) => { %><option value="<%= gc %>"><%= gc %></option><% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group"><label>Max HP / Max Energy</label>
+            <div class="inline-form">
+              <input type="number" name="max_hp" id="admMaxHp" value="<%= users[0]?.max_hp || 500 %>" style="width:95px;" />
+              <input type="number" name="max_energy" id="admMaxEn" value="<%= users[0]?.max_energy || 100 %>" style="width:95px;" />
+            </div>
+          </div>
+          <div class="form-group"><label>Max Nerve / Max Awake</label>
+            <div class="inline-form">
+              <input type="number" name="max_nerve" id="admMaxNv" value="<%= users[0]?.max_nerve || 25 %>" style="width:95px;" />
+              <input type="number" name="max_awake" id="admMaxAw" value="<%= users[0]?.max_awake || 100 %>" style="width:95px;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Reset Password (leave blank to keep unchanged)</label>
+          <input type="text" name="new_password" placeholder="New password (min 4 chars)..." />
+        </div>
+
+        <div class="form-group" style="display:flex; flex-wrap:wrap; gap:12px;">
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="free_status" value="1" checked /> Refill All Bars &amp; Clear Status</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="grant_rm_30" value="1" /> +30d Respected Gangster</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="grant_wp_30" value="1" /> +30d Witness Protection</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="toggle_admin" value="1" /> Toggle Staff Admin</label>
+        </div>
+
+        <button type="submit" class="btn btn-gold" style="width:100%;">Save Player Overrides</button>
+      </form>
+    </div>
+
+    <!-- PANEL 2: BAN, JAIL, HOSPITALIZE, SPAWN ITEMS & WORLD CONTROLS -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card" style="margin-bottom:0;">
+        <h3>2. Ban, Jail, Hospital &amp; Account Enforcement</h3>
+        <form method="POST" action="/admin/moderate-player">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Target Player</label>
+              <select name="user_id" id="admModSelect">
+                <% users.forEach((u) => { %><option value="<%= u.id %>">#<%= u.id %> <%= u.username %></option><% }) %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Enforcement Action</label>
+              <select name="mod_action">
+                <option value="ban">Ban Account (Block Login &amp; Kick)</option>
+                <option value="unban">Unban Account</option>
+                <option value="jail">Throw in County Jail</option>
+                <option value="unjail">Release from Jail</option>
+                <option value="hospital">Send to Hospital</option>
+                <option value="unhospital">Discharge from Hospital</option>
+                <option value="delete">Permanently Delete Account</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Ban Duration (0 = Permanent)</label>
+              <select name="ban_hours">
+                <option value="0">Permanent Ban</option>
+                <option value="1">1 Hour</option>
+                <option value="24">24 Hours</option>
+                <option value="168">7 Days</option>
+                <option value="720">30 Days</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Jail / Hospital Minutes</label>
+              <input type="number" name="duration_mins" value="60" min="1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Official Reason / Charge</label>
+            <input type="text" name="reason" value="Rule violation — Staff action" />
+          </div>
+          <button type="submit" class="btn" style="width:100%;">Execute Enforcement</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h3>3. Spawn Items, Full Arsenal &amp; Medals</h3>
+        <form method="POST" action="/admin/grant-assets">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Recipient</label>
+              <select name="user_id" id="admAssetSelect">
+                <% users.forEach((u) => { %><option value="<%= u.id %>">#<%= u.id %> <%= u.username %></option><% }) %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Asset Grant Type</label>
+              <select name="asset_action">
+                <option value="grant_item">Spawn Specific Item</option>
+                <option value="full_arsenal">Grant Full Arsenal (All Items + Mastery)</option>
+                <option value="award_medal">Award Custom Profile Medal</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Item</label>
+              <select name="item_id">
+                <% items.forEach((it) => { %><option value="<%= it.id %>"><%= it.name %> (<%= it.category %>)</option><% }) %>
+              </select>
+            </div>
+            <div class="form-group"><label>Qty</label><input type="number" name="quantity" value="1" min="1" /></div>
+            <div class="form-group"><label>Item Mastery XP</label><input type="number" name="item_xp" value="1000" min="0" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label>Custom Medal Name</label><input type="text" name="medal_name" placeholder="e.g. Syndicate Legend" /></div>
+            <div class="form-group"><label>Medal Description</label><input type="text" name="medal_desc" placeholder="Awarded by Staff" /></div>
+          </div>
+          <button type="submit" class="btn btn-green" style="width:100%;">Grant Assets</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: WORLD, ECONOMY, NEWS & GANG CONTROLS -->
+  <div class="grid-2" style="padding:0 12px 12px;">
+    <div class="card" style="margin-bottom:0;">
+      <h3>4. World Events, Dirty Bombs &amp; Server Controls</h3>
+      <form method="POST" action="/admin/world-action" class="inline-form mb-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="world_action" value="plant_bomb" />
+        <select name="city_id" style="width:200px;"><% cities.forEach((c) => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select>
+        <button type="submit" class="btn btn-sm">Plant Dirty Bomb</button>
+      </form>
+
+      <form method="POST" action="/admin/world-action" class="inline-form mb-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="world_action" value="global_event" />
+        <input type="text" name="broadcast_msg" placeholder="Global event announcement to all players..." style="width:260px;" required />
+        <button type="submit" class="btn btn-sm btn-gold">Broadcast</button>
+      </form>
+
+      <div class="inline-form">
+        <form method="POST" action="/admin/world-action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="world_action" value="global_rollover" />
+          <button type="submit" class="btn btn-sm btn-green">Run Global Daily Rollover</button>
+        </form>
+        <form method="POST" action="/admin/world-action">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="world_action" value="clear_shoutbox" />
+          <button type="submit" class="btn btn-sm btn-secondary">Clear Shoutbox</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3>5. Staff Breaking News &amp; Gang Management</h3>
+      <form method="POST" action="/admin/world-action" class="mb-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="world_action" value="staff_news" />
+        <div class="inline-form" style="width:100%;">
+          <input type="text" name="headline" placeholder="Staff News Headline..." style="width:180px;" required />
+          <input type="text" name="body" placeholder="Announcement details..." style="width:220px;" required />
+          <button type="submit" class="btn btn-sm btn-gold">Post News</button>
+        </div>
+      </form>
+
+      <% if (gangs.length > 0) { %>
+        <form method="POST" action="/admin/world-action" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="world_action" value="edit_gang" />
+          <select name="gang_id" style="width:155px;">
+            <% gangs.forEach((g) => { %><option value="<%= g.id %>">[<%= g.tag %>] <%= g.name %></option><% }) %>
+          </select>
+          <input type="number" name="vault_cash" value="250000" placeholder="Vault $" style="width:95px;" />
+          <input type="number" name="respect" value="150" placeholder="Respect" style="width:75px;" />
+          <label style="display:inline-flex;align-items:center;gap:3px;"><input type="checkbox" name="disband_gang" value="1" /> Disband</label>
+          <button type="submit" class="btn btn-sm">Update Gang</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE PLAYER ROSTER -->
+<div class="card">
+  <h3>Live Player &amp; NPC Directory (<%= users.length %> Accounts)</h3>
+  <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
+    <table>
+      <thead><tr><th>ID</th><th>Username</th><th>Status</th><th>Lv</th><th>Cash / Bank</th><th>Points</th><th>Base STR / DEF / SPD</th><th>Inspect</th></tr></thead>
+      <tbody>
+        <% users.forEach((u) => { %>
+          <tr>
+            <td>#<%= u.id %></td>
+            <td>
+              <a href="/profile/<%= u.id %>"><strong><%= u.username %></strong></a>
+              <% if (u.is_admin) { %><span class="tag tag-gold">STAFF</span><% } %>
+              <% if (u.is_npc) { %><span class="tag">NPC</span><% } %>
+            </td>
+            <td>
+              <% if (u.is_banned) { %><span class="tag tag-red">BANNED</span>
+              <% } else if (u.jail_until > now) { %><span class="tag tag-gold">JAIL</span>
+              <% } else if (u.hospital_until > now) { %><span class="tag tag-red">HOSP</span>
+              <% } else { %><span class="tag tag-green">OK</span><% } %>
+            </td>
+            <td><%= u.level %></td>
+            <td class="cash-text"><%= formatMoney(u.cash) %> / <%= formatMoney(u.bank_cash) %></td>
+            <td class="gold-text"><%= u.points.toLocaleString() %></td>
+            <td><%= Math.round(u.strength).toLocaleString() %> / <%= Math.round(u.defense).toLocaleString() %> / <%= Math.round(u.speed).toLocaleString() %></td>
+            <td><button type="button" class="btn btn-sm btn-secondary inspect-user-btn" data-uid="<%= u.id %>">Inspect</button></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STAFF AUDIT LOG -->
+<div class="card">
+  <h3>Staff Audit Log (<%= recentLogs.length %>)</h3>
+  <% if (recentLogs.length === 0) { %>
+    <p class="muted">No staff actions logged yet.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Staff</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+      <tbody>
+        <% recentLogs.forEach((l) => { %>
+          <tr>
+            <td><strong><%= l.admin_name %></strong></td>
+            <td><span class="tag tag-gold"><%= l.action_type %></span></td>
+            <td><%= l.target_info %></td>
+            <td class="muted"><%= l.details %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<script>
+  (function() {
+    const sel = document.getElementById('admUserSelect');
+    const modSel = document.getElementById('admModSelect');
+    const assetSel = document.getElementById('admAssetSelect');
+
+    function syncFields(uid) {
+      if (sel) sel.value = uid;
+      if (modSel) modSel.value = uid;
+      if (assetSel) assetSel.value = uid;
+      const opt = sel ? sel.options[sel.selectedIndex] : null;
+      if (!opt) return;
+      document.getElementById('admLevel').value = opt.dataset.level || 1;
+      document.getElementById('admCash').value = opt.dataset.cash || 0;
+      document.getElementById('admBank').value = opt.dataset.bank || 0;
+      document.getElementById('admPoints').value = opt.dataset.points || 0;
+      document.getElementById('admRef').value = opt.dataset.ref || 0;
+      document.getElementById('admStars').value = opt.dataset.stars || 0;
+      document.getElementById('admCity').value = opt.dataset.city || 1;
+      document.getElementById('admGear').value = opt.dataset.gear || 'Default Gear';
+      document.getElementById('admMaxHp').value = opt.dataset.maxhp || 500;
+      document.getElementById('admMaxEn').value = opt.dataset.maxen || 100;
+      document.getElementById('admMaxNv').value = opt.dataset.maxnv || 25;
+      document.getElementById('admMaxAw').value = opt.dataset.maxaw || 100;
+      document.getElementById('admStr').value = opt.dataset.str || 15;
+      document.getElementById('admDef').value = opt.dataset.def || 15;
+      document.getElementById('admSpd').value = opt.dataset.spd || 15;
+    }
+
+    if (sel) {
+      sel.addEventListener('change', () => syncFields(sel.value));
+    }
+    document.querySelectorAll('.inspect-user-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncFields(btn.dataset.uid);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

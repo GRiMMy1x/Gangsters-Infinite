@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Street Craps</h3>
+  <form method="POST" action="/gambling/craps/roll" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <select name="pick" style="width:160px;">
+      <option value="pass">Pass Line</option>
+      <option value="dont">Don't Pass Line</option>
+    </select>
+    <input type="number" name="bet" min="100" value="1000" required />
+    <button type="submit" class="btn btn-green">Roll Dice</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

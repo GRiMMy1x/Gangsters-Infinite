@@ -1,0 +1,19 @@
+{
+  "name": "gangsters-infinite",
+  "version": "2.0.0",
+  "description": "Gangsters Infinite — Standalone persistent browser mafia MMORPG.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "sql.js": "^1.12.0"
+  }
+}

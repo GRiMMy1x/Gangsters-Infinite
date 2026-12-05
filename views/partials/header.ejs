@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | Gangsters Infinite</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<% if (user) { %>
+<div class="game-container">
+  <!-- TOP HUD HEADER -->
+  <header class="hud-header">
+    <div class="hud-player-box">
+      <img src="<%= user.avatar_url %>" alt="<%= user.username %>" class="hud-avatar" />
+      <div class="hud-identity">
+        <div>
+          <div class="hud-name">
+            <% if (user.gang_tag) { %><span class="hud-tag">[<%= user.gang_tag %>]</span> <% } %>
+            <a href="/profile/<%= user.id %>" style="color:#fff;"><%= user.username %></a>
+          </div>
+          <div class="muted">Level: <strong style="color:#fff;"><%= user.level %></strong></div>
+        </div>
+        <div>
+          <div class="hud-money-row">
+            Cash: <span class="val"><%= formatMoney(user.cash) %></span>
+            <form method="POST" action="/bank/deposit-all" style="display:inline;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button type="submit" style="background:none;border:none;color:var(--gold);font-weight:700;cursor:pointer;font-size:11.5px;" title="Deposit all pocket cash into Bank">[dep]</button>
+            </form>
+          </div>
+          <div class="hud-money-row">Bank: <span class="val"><%= formatMoney(user.bank_cash) %></span></div>
+          <div class="hud-money-row">Points: <span class="val"><%= user.points.toLocaleString() %></span> <a href="/point-shop" style="font-weight:700;font-size:11.5px;">[shop]</a></div>
+        </div>
+        <div class="hud-sublinks">
+          <a href="/relations">[Friends]</a> &nbsp; <a href="/relations">[Enemies]</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-top-links">
+        <a href="/daily-award">Daily Award</a>
+        <a href="/shops/gun-store">Buy Points</a>
+        <a href="/point-shop">Point Vault</a>
+        <a href="/news">Game News</a>
+        <a href="/how-to-play">How to Play</a>
+        <a href="/referrals">Referrals (<%= user.referral_points %>)</a>
+      </div>
+
+      <a href="/" class="gi-logo-wrap" style="text-decoration:none;">
+        <div class="gi-reloaded-sub">SYNDICATE EDITION</div>
+        <div class="gi-main-logo">GANGSTERS <span>INFINITE</span></div>
+      </a>
+
+      <div class="hud-clock-text"><%= serverTimeStr %></div>
+    </div>
+
+    <div class="hud-right-col">
+      <div class="hud-bars">
+        <form method="POST" action="/bar-action/health">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="stat-bar-btn" title="Click to heal with Pain Killers or Hospital ($1,000)">
+            <div class="stat-bar-label"><span>HEALTH:</span><span><%= user.hp.toLocaleString() %> / <%= user.effective_max_hp.toLocaleString() %></span></div>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-hp" style="width:<%= Math.min(100, Math.round(user.hp / user.effective_max_hp * 100)) %>%"></div></div>
+          </button>
+        </form>
+
+        <form method="POST" action="/bar-action/energy">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="stat-bar-btn" title="Click to refill Energy (5 Points)">
+            <div class="stat-bar-label"><span>ENERGY:</span><span><%= user.energy %> / <%= user.max_energy %></span></div>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-en" style="width:<%= Math.min(100, Math.round(user.energy / user.max_energy * 100)) %>%"></div></div>
+          </button>
+        </form>
+
+        <form method="POST" action="/bar-action/awake">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="stat-bar-btn" title="Click to pop No-Doze or refill Awake (5 Points)">
+            <div class="stat-bar-label"><span>AWAKE:</span><span><%= user.awake %> / <%= user.max_awake %></span></div>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-aw" style="width:<%= Math.min(100, Math.round(user.awake / user.max_awake * 100)) %>%"></div></div>
+          </button>
+        </form>
+
+        <form method="POST" action="/bar-action/nerve">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="stat-bar-btn" title="Click to refill Nerve (5 Points)">
+            <div class="stat-bar-label"><span>NERVE:</span><span><%= user.nerve %> / <%= user.max_nerve %></span></div>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-nv" style="width:<%= Math.min(100, Math.round(user.nerve / user.max_nerve * 100)) %>%"></div></div>
+          </button>
+        </form>
+      </div>
+
+      <div class="hud-icon-strip">
+        <a href="/mail" title="Mailbox (<%= unreadMail %>)">&#9993;</a>
+        <a href="/events" title="Events (<%= unreadEvents %>)">&#128276;</a>
+        <a href="/players" title="Fight List">&#9876;</a>
+        <a href="/bounties" title="Hit List (<%= openBountiesCount %>)">&#128128;</a>
+        <a href="/shops/pharmacy" title="Pharmacy / Drugs">&#128137;</a>
+        <a href="/hospital" title="Hospital">&#10010;</a>
+        <a href="/profile/<%= user.id %>" title="My Profile">&#128100;</a>
+        <form method="POST" action="/logout" style="display:contents;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" title="Logout">&#9211;</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER BAR: U.S. TOP CRIME CITIES + PRISONS + WANTED STARS + STATS + RESET MENUS -->
+  <div class="sub-status-bar">
+    <div class="quick-travel-codes">
+      <% ['NY', 'CHI', 'PHI', 'CLE', 'NOLA', 'DT', 'BAL', 'STL', 'MEM', 'RIK', 'ADX', 'BL', 'LV', 'PAST'].forEach((code) => { %>
+        <a href="/city/switch/<%= code %>" class="<%= user.city_code === code ? 'here' : '' %>" title="Quick Travel: <%= code %>"><%= code === 'PAST' ? '1920s' : code %></a>
+      <% }) %>
+      <span class="wanted-stars" title="Wanted Level: <%= user.wanted_stars %> / 12">
+        <% for (let s = 1; s <= 12; s++) { %>
+          <span class="<%= s <= user.wanted_stars ? 'star-on' : 'star-off' %>">&#9733;</span>
+        <% } %>
+      </span>
+    </div>
+
+    <div class="sub-stats-readout">
+      <span>STR <strong><%= Math.round(user.eff_strength).toLocaleString() %></strong></span>
+      <span>DEF <strong><%= Math.round(user.eff_defense).toLocaleString() %></strong></span>
+      <span>SPD <strong><%= Math.round(user.eff_speed).toLocaleString() %></strong></span>
+    </div>
+
+    <div class="sub-perks-readout">
+      <% const rmDays = user.is_rm ? Math.max(1, Math.ceil((user.rm_until - user.now) / 86400)) : 0; %>
+      <% const wpDays = user.is_wp ? Math.max(1, Math.ceil((user.wp_until - user.now) / 86400)) : 0; %>
+      <% if (rmDays > 0 || wpDays > 0) { %>
+        RM <span class="gold-text"><%= rmDays %>d</span>, WP <span class="gold-text"><%= wpDays %>d</span>
+      <% } else { %>
+        <a href="/point-shop" class="muted">Regular Gangster</a>
+      <% } %>
+      <button type="button" id="resetMenusBtn" class="reset-layout-btn" title="Snap all moved/collapsed side menus back to default">Reset Menus</button>
+    </div>
+  </div>
+
+  <!-- 4-COLUMN ARENA -->
+  <div class="arena-grid">
+    <!-- COLUMN 1: COLLAPSIBLE & MOVABLE GEAR SET PANEL -->
+    <aside class="col-gear">
+      <div class="dock-panel" data-panel-id="panel-gear">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">GEAR SET</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <% gearClasses.forEach((gc) => { %>
+            <form method="POST" action="/gear/equip-class">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="gear_class" value="<%= gc %>" />
+              <button type="submit" class="menu-btn <%= user.active_gear_class === gc ? 'active' : '' %>"><%= gc.replace(' Gear', '') %></button>
+            </form>
+          <% }) %>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMN 2: COLLAPSIBLE & MOVABLE PLAYER MENU, ACCOUNT & DRUG EFFECTS -->
+    <aside>
+      <div class="dock-panel" data-panel-id="panel-player-menu">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">PLAYER MENU</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <a class="menu-btn <%= currentPath === '/' ? 'active' : '' %>" href="/">Home</a>
+          <a class="menu-btn <%= currentPath.startsWith('/city') ? 'active' : '' %>" href="/city"><%= user.city_name %></a>
+          <a class="menu-btn <%= currentPath.startsWith('/operations') ? 'active' : '' %>" href="/operations">Operations</a>
+          <a class="menu-btn <%= currentPath.startsWith('/crimes') ? 'active' : '' %>" href="/crimes">Crime Jobs</a>
+          <a class="menu-btn <%= (currentPath.startsWith('/players') || currentPath.startsWith('/duel')) ? 'active' : '' %>" href="<%= activeDuel ? '/duel' : '/players' %>">Fight</a>
+          <a class="menu-btn <%= currentPath.startsWith('/inventory') ? 'active' : '' %>" href="/inventory">Inventory</a>
+          <a class="menu-btn <%= currentPath.startsWith('/challenge') ? 'active' : '' %>" href="/challenge">Challenge</a>
+          <a class="menu-btn <%= currentPath.startsWith('/portfolio') ? 'active' : '' %>" href="/portfolio">Your Portfolio</a>
+          <a class="menu-btn <%= currentPath.startsWith('/bank') ? 'active' : '' %>" href="/bank">Bank</a>
+          <a class="menu-btn <%= currentPath.startsWith('/gym') ? 'active' : '' %>" href="/gym">Gym</a>
+          <a class="menu-btn <%= currentPath.startsWith('/hospital') ? 'active' : '' %>" href="/hospital">Hospital</a>
+          <a class="menu-btn <%= currentPath.startsWith('/bounties') ? 'active' : '' %>" href="/bounties">Hit List [<%= openBountiesCount %>]</a>
+          <a class="menu-btn <%= currentPath.startsWith('/jail') ? 'active' : '' %>" href="/jail">Jail [<%= jailCount %>]</a>
+          <a class="menu-btn <%= unreadMail > 0 ? 'alert-green' : '' %> <%= currentPath.startsWith('/mail') ? 'active' : '' %>" href="/mail">Mailbox [<%= unreadMail %>]</a>
+          <a class="menu-btn <%= unreadEvents > 0 ? 'alert-green' : '' %> <%= currentPath.startsWith('/events') ? 'active' : '' %>" href="/events">Events [<%= unreadEvents %>]</a>
+          <a class="menu-btn <%= currentPath.startsWith('/gangs') ? 'active' : '' %>" href="/gangs">Your Gang</a>
+          <a class="menu-btn <%= currentPath.startsWith('/targets') ? 'active' : '' %>" href="/targets">Targets</a>
+          <a class="menu-btn <%= currentPath.startsWith('/newspaper') ? 'active' : '' %>" href="/newspaper">The Infinite Times</a>
+
+          <div class="shoutbox-panel">
+            <% recentShouts.forEach((sh) => { %>
+              <div class="shout-item">
+                <span class="shout-user"><%= sh.gang_tag ? '[' + sh.gang_tag + '] ' : '' %><%= sh.username %>:</span>
+                <span class="muted"><%= sh.message %></span>
+              </div>
+            <% }) %>
+            <form method="POST" action="/shoutbox/post" class="shout-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="text" name="message" placeholder="Shout..." maxlength="140" required />
+              <button type="submit">Go</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-panel" data-panel-id="panel-account">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">ACCOUNT</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <a class="menu-btn <%= currentPath.startsWith('/invites') ? 'active' : '' %>" href="/invites">Invites [<%= invitesCount %>]</a>
+          <a class="menu-btn <%= currentPath.startsWith('/family') ? 'active' : '' %>" href="/family">Crew &amp; Family</a>
+          <a class="menu-btn <%= currentPath.startsWith('/academy') ? 'active' : '' %>" href="/academy">Infinite Academy</a>
+          <a class="menu-btn <%= currentPath.startsWith('/achievements') ? 'active' : '' %>" href="/achievements">Medals &amp; Trophies</a>
+          <a class="menu-btn <%= currentPath.startsWith('/rules') ? 'active' : '' %>" href="/rules">Rules</a>
+          <a class="menu-btn <%= currentPath.startsWith('/edit-profile') ? 'active' : '' %>" href="/edit-profile">Edit Profile</a>
+          <% if (user.is_admin) { %>
+            <a class="menu-btn <%= currentPath.startsWith('/admin') ? 'active' : '' %>" href="/admin" style="color:var(--gold);">Admin Panel</a>
+          <% } %>
+          <form method="POST" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="menu-btn">Logout</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="dock-panel" data-panel-id="panel-drugs">
+        <div class="dock-panel-header">
+          <span class="dock-grip" title="Drag to move">&#8942;&#8942;</span>
+          <span class="dock-title">DRUG EFFECTS</span>
+          <button type="button" class="dock-toggle-btn" title="Collapse/Expand">&minus;</button>
+        </div>
+        <div class="dock-panel-body">
+          <% if (user.active_drugs && user.active_drugs.length > 0) { %>
+            <% user.active_drugs.forEach((dr) => {
+              const minsLeft = Math.max(1, Math.ceil((dr.expires_at - user.now) / 60));
+            %>
+              <div class="menu-btn" style="cursor:default; color:var(--gold);"><%= dr.drug_name %> (<%= minsLeft %>m)</div>
+            <% }) %>
+          <% } else { %>
+            <div class="menu-btn" style="cursor:default; color:var(--muted);">None Active</div>
+          <% } %>
+        </div>
+      </div>
+    </aside>
+
+    <!-- COLUMN 3: CENTER MAIN CONTENT -->
+    <main style="min-width:0;">
+      <% if (activeDuel && !currentPath.startsWith('/duel')) { %>
+        <div class="alert alert-error">
+          <strong>ACTIVE TACTICAL DUEL IN PROGRESS!</strong>
+          <a href="/duel" class="btn btn-sm btn-gold" style="margin-left:10px;">Resume Duel &rarr;</a>
+        </div>
+      <% } %>
+
+      <% if (user.in_jail) { %>
+        <div class="alert alert-warn">
+          LOCKED IN JAIL (Cell #<%= user.jail_cell %>): <%= user.jail_reason %> &mdash;
+          Release in <strong data-countdown="<%= user.jail_remaining %>"><%= formatDuration(user.jail_remaining) %></strong>.
+          <a href="/jail">View Jail &rarr;</a>
+        </div>
+      <% } %>
+
+      <% if (user.in_hospital) { %>
+        <div class="alert alert-error">
+          IN HOSPITAL: <%= user.hospital_reason %> &mdash;
+          Discharge in <strong data-countdown="<%= user.hospital_remaining %>"><%= formatDuration(user.hospital_remaining) %></strong>.
+          <a href="/hospital">View Hospital &rarr;</a>
+        </div>
+      <% } %>
+
+      <% if (flash) { %>
+        <div class="alert alert-<%= flash.type %>"><%= flash.message %></div>
+      <% } %>
+<% } %>

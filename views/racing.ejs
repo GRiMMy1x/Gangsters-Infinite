@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Detroit Underground Street Racing</h3>
+  <p class="muted mb-2">Equipped Vehicle: <strong><%= user.vehicle_name || 'None (Buy a car in the Car Lot!)' %></strong> &middot; Effective Speed: <strong><%= user.eff_speed.toLocaleString() %></strong></p>
+  <form method="POST" action="/racing/race" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="number" name="bet" min="500" value="2500" required />
+    <button type="submit" class="btn btn-green">Race for Pink-Slip Cash</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

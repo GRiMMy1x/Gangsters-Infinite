@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>City Hospital (<%= patients.length %> Patients)</h3>
+  <form method="POST" action="/hospital/heal" class="mb-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="btn btn-green">One-Shot Full Heal ($1,000 from Bank/Cash)</button>
+  </form>
+  <table>
+    <thead><tr><th>Patient</th><th>City</th><th>Condition</th><th>Time Left</th></tr></thead>
+    <tbody>
+      <% patients.forEach((p) => { %>
+        <tr>
+          <td><a href="/profile/<%= p.id %>"><strong><%= p.username %></strong></a> (Lv.<%= p.level %>)</td>
+          <td><%= p.city_name %></td>
+          <td><%= p.hospital_reason %></td>
+          <td data-countdown="<%= p.remaining %>"><%= formatDuration(p.remaining) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

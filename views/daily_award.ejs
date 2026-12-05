@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>Daily Award</h3>
+  <% if (canClaim) { %>
+    <p class="mb-2">Your daily crate of Points and Street Cash is ready!</p>
+    <form method="POST" action="/daily-award/claim">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-gold">Claim Daily Award</button>
+    </form>
+  <% } else { %>
+    <p class="muted">Next Daily Award available in <strong data-countdown="<%= nextIn %>"><%= formatDuration(nextIn) %></strong>.</p>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

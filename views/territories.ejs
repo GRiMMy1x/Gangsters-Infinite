@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %></h3>
+  <table>
+    <thead><tr><th>Territory</th><th>Daily Rollover Income</th><th>Controlled By</th><th>Action</th></tr></thead>
+    <tbody>
+      <% territories.forEach((t) => { %>
+        <tr>
+          <td><strong><%= t.name %></strong></td>
+          <td class="cash-text"><%= formatMoney(t.daily_income) %> / day</td>
+          <td><%= t.owner_name ? (t.gang_tag ? '[' + t.gang_tag + '] ' : '') + t.owner_name : 'Unclaimed' %></td>
+          <td>
+            <form method="POST" action="/downtown/territories/claim">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="territory_id" value="<%= t.id %>" />
+              <button type="submit" class="btn btn-sm">Seize Turf (20 Energy)</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

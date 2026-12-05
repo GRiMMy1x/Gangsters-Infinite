@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3><%= title %></h3>
+  <p class="muted mb-2">Double or nothing! 50% chance to double your <%= mode === 'cash' ? 'Cash' : 'Points' %>.</p>
+  <form method="POST" action="/gambling/5050" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <input type="hidden" name="mode" value="<%= mode %>" />
+    <input type="number" name="bet" min="1" value="<%= mode === 'cash' ? 1000 : 10 %>" required />
+    <button type="submit" class="btn btn-gold">Flip Coin</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

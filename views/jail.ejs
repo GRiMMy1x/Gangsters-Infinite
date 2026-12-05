@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+<div class="card">
+  <h3>County Jail (<%= inmates.length %> Inmates)</h3>
+  <% if (inmates.length === 0) { %><p class="muted">No gangsters locked up right now.</p><% } else { %>
+    <table>
+      <thead><tr><th>Cell</th><th>Inmate</th><th>City</th><th>Charge</th><th>Time</th><th>Jailbreak (10 Nerve)</th></tr></thead>
+      <tbody>
+        <% inmates.forEach((i) => { %>
+          <tr>
+            <td>#<%= i.jail_cell %></td>
+            <td><a href="/profile/<%= i.id %>"><strong><%= i.username %></strong></a> (Lv.<%= i.level %>)</td>
+            <td><%= i.city_name %></td>
+            <td><%= i.jail_reason %></td>
+            <td data-countdown="<%= i.remaining %>"><%= formatDuration(i.remaining) %></td>
+            <td>
+              <% if (i.id !== user.id && !isEnforcer && (i.city_id === user.city_id || isNinja)) { %>
+                <form method="POST" action="/jail/bust">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="target_id" value="<%= i.id %>" />
+                  <button type="submit" class="btn btn-sm btn-green">Bust Out</button>
+                </form>
+              <% } else { %><span class="muted">&mdash;</span><% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (isEnforcer) { %>
+<div class="card">
+  <h3>Most Wanted Suspects (Enforcer Arrests &mdash; +500 XP)</h3>
+  <table>
+    <thead><tr><th>Suspect</th><th>City</th><th>Wanted Stars</th><th>Action</th></tr></thead>
+    <tbody>
+      <% mostWanted.forEach((w) => { %>
+        <tr>
+          <td><strong><%= w.username %></strong> (Lv.<%= w.level %>)</td>
+          <td><%= w.city_name %></td>
+          <td class="gold-text"><%= w.wanted_stars %> / 12 &#9733;</td>
+          <td>
+            <form method="POST" action="/jail/arrest">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="target_id" value="<%= w.id %>" />
+              <button type="submit" class="btn btn-sm">Cuff &amp; Arrest</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+<%- include('partials/footer') %>

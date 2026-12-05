@@ -1,0 +1,85 @@
+<%- include('partials/header') %>
+<div class="profile-wrap">
+  <div class="gp-section-bar">Tactical Duel: <%= user.username %> vs. <%= defender.username %> (Round <%= duel.turn_count %>)</div>
+
+  <div class="grid-2" style="padding:12px;">
+    <div class="card" style="margin-bottom:0;">
+      <h3><%= user.username %> (You)</h3>
+      <div class="stat-bar-label"><span>HP</span><strong><%= duel.attacker_hp %> / <%= user.effective_max_hp %></strong></div>
+      <div class="stat-bar-track"><div class="stat-bar-fill fill-hp" style="width:<%= Math.max(0, Math.round(duel.attacker_hp / user.effective_max_hp * 100)) %>%"></div></div>
+      <p class="muted mt-2">Main: <strong><%= user.primary_weapon_name || 'Fists' %></strong> &middot; Backup: <strong><%= user.secondary_weapon_name || 'None' %></strong></p>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3><%= defender.username %> (Lv. <%= defender.level %>)</h3>
+      <div class="stat-bar-label"><span>HP</span><strong><%= duel.defender_hp %> / <%= defender.effective_max_hp %></strong></div>
+      <div class="stat-bar-track"><div class="stat-bar-fill fill-hp" style="width:<%= Math.max(0, Math.round(duel.defender_hp / defender.effective_max_hp * 100)) %>%"></div></div>
+      <p class="muted mt-2">Weapon: <strong><%= defender.primary_weapon_name || 'Fists' %></strong> &middot; Armor: <strong><%= defender.armor_name || 'None' %></strong></p>
+    </div>
+  </div>
+
+  <div style="padding:0 12px 12px;">
+    <% if (duel.status === 'ongoing') { %>
+      <div class="card">
+        <h3>Choose Tactical Move</h3>
+        <div class="inline-form">
+          <form method="POST" action="/duel/step">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="move" value="primary" />
+            <button type="submit" class="btn btn-gold">Primary: <%= user.primary_weapon_name || 'Fists' %></button>
+          </form>
+          <% if (user.secondary_weapon_id) { %>
+            <form method="POST" action="/duel/step">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="move" value="secondary" />
+              <button type="submit" class="btn">Backup: <%= user.secondary_weapon_name %></button>
+            </form>
+          <% } %>
+          <% if (user.gadget_id) { %>
+            <form method="POST" action="/duel/step">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="move" value="gadget" />
+              <button type="submit" class="btn btn-green">Gadget: <%= user.gadget_name %></button>
+            </form>
+          <% } %>
+          <form method="POST" action="/duel/step">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="move" value="fists" />
+            <button type="submit" class="btn btn-secondary">Bare Knuckles</button>
+          </form>
+        </div>
+      </div>
+    <% } else if (duel.status === 'won') { %>
+      <div class="card">
+        <h3>Victory! Select Finisher</h3>
+        <div class="inline-form">
+          <form method="POST" action="/duel/finish">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="finisher" value="leave" />
+            <button type="submit" class="btn btn-secondary">Leave (Max XP)</button>
+          </form>
+          <form method="POST" action="/duel/finish">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="finisher" value="mug" />
+            <button type="submit" class="btn btn-green">Mug (Steal Cash)</button>
+          </form>
+          <form method="POST" action="/duel/finish">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="finisher" value="hospitalize" />
+            <button type="submit" class="btn btn-gold">Hospitalize (Claim Bounties)</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3>Duel Combat Feed</h3>
+      <div style="max-height:220px; overflow-y:auto; font-family:monospace; font-size:12px;">
+        <% logs.slice().reverse().forEach((line) => { %>
+          <p style="padding:4px 0; border-bottom:1px dashed #262930;"><%= line %></p>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>
