@@ -3,8 +3,14 @@ const path = require('path');
 const initSqlJs = require('sql.js');
 const bcrypt = require('bcryptjs');
 
-const dbPath = process.env.DB_PATH || path.join(__dirname, '../../data/gangsters.db');
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+const rawDbPath = process.env.DB_PATH || path.join(__dirname, '../../data/gangsters.db');
+let dbPath = rawDbPath;
+try {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+} catch (_) {
+  dbPath = path.join(__dirname, '../../data/gangsters.db');
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+}
 
 let rawDb = null;
 let inTx = false;
